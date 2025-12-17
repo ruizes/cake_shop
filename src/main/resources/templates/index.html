@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <link th:href="@{~/css/style.css}" rel="stylesheet" type="text/css" media="all" />
+<!-- 引入节日主题样式 -->
+<link th:href="@{~/css/themes.css}" rel="stylesheet" type="text/css" media="all" />
 <link th:href='@{http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800}' rel='stylesheet' type='text/css'>
 <link rel="stylesheet" th:href="@{https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.css}">
 <script type="text/javascript" th:src="@{~/js/jquery.min.js}"></script>
@@ -19,6 +21,8 @@
 <script type="text/javascript" th:src="@{~/js/move-top.js}"></script>
 <script type="text/javascript" th:src="@{~/js/easing.js}"></script>
 <script th:src="@{~/js/jquery.wmuSlider.js}"></script>
+<!-- 引入主题切换脚本 -->
+<script type="text/javascript" th:src="@{~/js/theme-script.js}"></script>
    <script type="text/javascript">
     // $(document).ready(() => {
     //     $('#productList').load('/cake/home');
@@ -27,7 +31,7 @@
 
 	</script>
 </head>
-<body>
+<body id="theme-container" th:class="'theme-base theme-' + ${currentTheme}" th:data-theme="${currentTheme}">
 	   <div th:replace="front/common/header::html" ></div>
 	   <div th:replace="front/common/category::html" ></div>
        <!--首页轮播图-->
@@ -38,7 +42,7 @@
 				   	<div class="banner-wrap">
 					   	<div class="slider-left">
 							<!--<img th:src="@{~/images/banner3.jpg}" alt=""/>-->
-							<img th:src="@{'../images/'+${banner.img}+'.jpg'}" alt=""/>
+							<img th:src="@{~/images/}+${banner.img}" alt=""/>
 						</div>
 						 <div class="slider-right">
                              <h1 th:text="${banner.name}">Classic</h1>

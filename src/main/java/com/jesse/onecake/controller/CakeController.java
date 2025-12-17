@@ -6,6 +6,8 @@ import com.jesse.onecake.common.response.TableResultResponse;
 import com.jesse.onecake.controller.base.BaseController;
 import com.jesse.onecake.entity.Cake;
 import com.jesse.onecake.enums.CakeEnum;
+import com.jesse.onecake.enums.HolidayThemeEnum;
+import com.jesse.onecake.utils.HolidayThemeManager;
 import com.sun.org.apache.bcel.internal.generic.RET;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.annotation.Secured;
@@ -32,6 +34,7 @@ import java.util.List;
 public class CakeController extends BaseController<CakeBiz,Cake> {
 
     @Autowired private CartBiz cartBiz;
+    @Autowired private HolidayThemeManager holidayThemeManager;
 
     @RequestMapping("/home")
     public String home(Model model){
@@ -73,11 +76,21 @@ public class CakeController extends BaseController<CakeBiz,Cake> {
 
     @RequestMapping("/")
     public String index(Model model) {
+        // 获取当前节日/季节主题
+        HolidayThemeEnum currentTheme = holidayThemeManager.getCurrentTheme();
+        model.addAttribute("currentTheme", currentTheme.getCode());
+        model.addAttribute("themeName", currentTheme.getName());
+        model.addAttribute("themeDescription", currentTheme.getDescription());
+        model.addAttribute("primaryColor", currentTheme.getPrimaryColor());
+        model.addAttribute("secondaryColor", currentTheme.getSecondaryColor());
+        
+        // 获取热销蛋糕数据（轮播图）
         Example example = new Example(Cake.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("banner",CakeEnum.ON_BANNER.getValue());
         criteria.andEqualTo("status",CakeEnum.NORMAL.getValue());
         model.addAttribute("bannerList", this.biz.selectByExample(example));
+        
         return "index";
     }
 
