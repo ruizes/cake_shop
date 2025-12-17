@@ -78,3 +78,74 @@ create table cart_detail
   create_date datetime        null,
   update_date datetime        null
 ) comment '购物车详情表';
+
+-- 蛋糕胚体表
+create table cake_base
+(
+  id  varchar(64) not null primary key,
+  name varchar(100) not null comment '胚体名称',
+  description varchar(200) null comment '描述',
+  price double(10,2) default '0.00' not null comment '价格',
+  img varchar(200) null comment '图片地址',
+  status varchar(20) default 'normal' not null comment '状态:normal/disabled',
+  create_time datetime null comment '创建时间',
+  update_time datetime null comment '更新时间'
+) comment '蛋糕胚体表';
+
+-- 奶油表
+create table cake_cream
+(
+  id  varchar(64) not null primary key,
+  name varchar(100) not null comment '奶油名称',
+  description varchar(200) null comment '描述',
+  price double(10,2) default '0.00' not null comment '价格',
+  color varchar(20) null comment '颜色',
+  img varchar(200) null comment '图片地址',
+  status varchar(20) default 'normal' not null comment '状态:normal/disabled',
+  create_time datetime null comment '创建时间',
+  update_time datetime null comment '更新时间'
+) comment '奶油表';
+
+-- 装饰表
+create table cake_decoration
+(
+  id  varchar(64) not null primary key,
+  name varchar(100) not null comment '装饰名称',
+  description varchar(200) null comment '描述',
+  price double(10,2) default '0.00' not null comment '价格',
+  type varchar(50) null comment '装饰类型',
+  img varchar(200) null comment '图片地址',
+  status varchar(20) default 'normal' not null comment '状态:normal/disabled',
+  max_quantity int default 5 null comment '最大使用数量',
+  create_time datetime null comment '创建时间',
+  update_time datetime null comment '更新时间'
+) comment '装饰表';
+
+-- DIY蛋糕配置表
+create table cake_diy_config
+(
+  id  varchar(64) not null primary key,
+  name varchar(100) not null comment 'DIY蛋糕名称',
+  base_id varchar(64) not null comment '胚体ID',
+  cream_id varchar(64) not null comment '奶油ID',
+  total_price double(10,2) default '0.00' not null comment '总价格',
+  img varchar(200) null comment '预览图片地址',
+  description varchar(200) null comment '描述',
+  status varchar(20) default 'normal' not null comment '状态:normal/disabled',
+  create_time datetime null comment '创建时间',
+  update_time datetime null comment '更新时间',
+  foreign key (base_id) references cake_base(id),
+  foreign key (cream_id) references cake_cream(id)
+) comment 'DIY蛋糕配置表';
+
+-- DIY蛋糕装饰关联表
+create table cake_diy_decoration
+(
+  id  varchar(64) not null primary key,
+  diy_config_id varchar(64) not null comment 'DIY配置ID',
+  decoration_id varchar(64) not null comment '装饰ID',
+  quantity int default 1 not null comment '数量',
+  create_time datetime null comment '创建时间',
+  foreign key (diy_config_id) references cake_diy_config(id),
+  foreign key (decoration_id) references cake_decoration(id)
+) comment 'DIY蛋糕装饰关联表';

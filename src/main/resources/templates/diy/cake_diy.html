@@ -1,0 +1,155 @@
+<!DOCTYPE HTML>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>蛋糕DIY</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <link th:href="@{~/css/style.css}" rel="stylesheet" type="text/css" media="all"/>
+    <link th:href="@{~/css/diy.css}" rel="stylesheet" type="text/css" media="all"/>
+    <link th:href="@{~/css/notyf.min.css}" rel="stylesheet" type="text/css" media="all"/>
+    <link th:href='@{http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800}' rel='stylesheet' type='text/css'>
+    <link rel="stylesheet" th:href="@{https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.css}">
+    <script type="text/javascript" th:src="@{~/js/jquery.min.js}"></script>
+    <script type="text/javascript" th:src="@{~/js/notyf.min.js}"></script>
+    <!-- start menu -->
+    <link th:href="@{~/css/megamenu.css}" rel="stylesheet" type="text/css" media="all"/>
+    <script type="text/javascript" th:src="@{~/js/megamenu.js}"></script>
+    <script>$(document).ready(function(){$(".megamenu").megamenu();});</script>
+    <!-- end menu -->
+    <script type="text/javascript" th:src="@{~/js/move-top.js}"></script>
+    <script type="text/javascript" th:src="@{~/js/diy.js}"></script>
+</head>
+<body style="background: #fff;">
+<div th:replace="front/common/header::html"></div>
+<div th:replace="front/common/category::html"></div>
+
+<div class="diy-container">
+    <!-- 左侧预览区域 -->
+    <div class="diy-preview-section">
+        <h2>DIY蛋糕预览</h2>
+        <div class="preview-box">
+            <div class="cake-preview" id="cakePreview">
+                <!-- 蛋糕预览将通过JavaScript动态生成 -->
+                <div class="preview-placeholder">
+                    <i class="fa fa-cake"></i>
+                    <p>选择材料开始DIY您的专属蛋糕</p>
+                </div>
+            </div>
+            <div class="preview-info">
+                <h3 id="diyCakeName">我的专属蛋糕</h3>
+                <div class="price-info">
+                    <span class="price-label">预估价格:</span>
+                    <span class="price-value" id="totalPrice">¥0.00</span>
+                </div>
+                <button class="save-config-btn" id="saveConfigBtn">保存配置</button>
+                <button class="add-to-cart-btn" id="addToCartBtn">加入购物车</button>
+            </div>
+        </div>
+        
+        <!-- 价格明细 -->
+        <div class="price-detail">
+            <h4>价格明细</h4>
+            <div class="price-items">
+                <div class="price-item">
+                    <span class="item-name">蛋糕胚体:</span>
+                    <span class="item-price" id="basePrice">¥0.00</span>
+                </div>
+                <div class="price-item">
+                    <span class="item-name">奶油:</span>
+                    <span class="item-price" id="creamPrice">¥0.00</span>
+                </div>
+                <div class="price-item">
+                    <span class="item-name">装饰:</span>
+                    <span class="item-price" id="decorationPrice">¥0.00</span>
+                </div>
+                <div class="price-item total">
+                    <span class="item-name">总计:</span>
+                    <span class="item-price" id="finalTotalPrice">¥0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧材料选择区域 -->
+    <div class="diy-materials-section">
+        <!-- 蛋糕胚体选择 -->
+        <div class="material-section">
+            <h3>选择蛋糕胚体</h3>
+            <div class="material-grid" id="baseGrid">
+                <div th:each="base : ${bases}" class="material-item" 
+                     th:data-id="${base.id}" th:data-price="${base.price}">
+                    <img th:src="@{'~/images/'+${base.img}+'.jpg'}" th:alt="${base.name}" class="material-img">
+                    <div class="material-info">
+                        <h4 th:text="${base.name}"></h4>
+                        <p th:text="${base.description}" class="material-desc"></p>
+                        <div class="material-price">¥<span th:text="${base.price}"></span></div>
+                        <button class="select-btn" th:onclick="'selectBase(\''+${base.id}+'\', \''+${base.name}+'\', '+${base.price}+', \''+${base.img}+'\');'">选择</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 奶油选择 -->
+        <div class="material-section">
+            <h3>选择奶油</h3>
+            <div class="material-grid" id="creamGrid">
+                <div th:each="cream : ${creams}" class="material-item" 
+                     th:data-id="${cream.id}" th:data-price="${cream.price}" th:data-color="${cream.color}">
+                    <img th:src="@{'~/images/'+${cream.img}+'.jpg'}" th:alt="${cream.name}" class="material-img">
+                    <div class="material-info">
+                        <h4 th:text="${cream.name}"></h4>
+                        <p th:text="${cream.description}" class="material-desc"></p>
+                        <div class="material-price">¥<span th:text="${cream.price}"></span></div>
+                        <button class="select-btn" th:onclick="'selectCream(\''+${cream.id}+'\', \''+${cream.name}+'\', '+${cream.price}+', \''+${cream.color}+'\', \''+${cream.img}+'\');'">选择</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 装饰选择 -->
+        <div class="material-section">
+            <h3>选择装饰</h3>
+            <div class="decoration-controls">
+                <select id="decorationTypeSelect" onchange="filterDecorationsByType(this.value)">
+                    <option value="">全部类型</option>
+                    <option value="fruit">水果</option>
+                    <option value="chocolate">巧克力</option>
+                    <option value="candy">糖果</option>
+                    <option value="flower">花朵</option>
+                    <option value="other">其他</option>
+                </select>
+            </div>
+            <div class="material-grid" id="decorationGrid">
+                <div th:each="decoration : ${decorations}" class="material-item decoration-item" 
+                     th:data-id="${decoration.id}" th:data-price="${decoration.price}" th:data-type="${decoration.type}">
+                    <img th:src="@{'~/images/'+${decoration.img}+'.jpg'}" th:alt="${decoration.name}" class="material-img">
+                    <div class="material-info">
+                        <h4 th:text="${decoration.name}"></h4>
+                        <p th:text="${decoration.description}" class="material-desc"></p>
+                        <div class="material-price">¥<span th:text="${decoration.price}"></span></div>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn" th:onclick="'decreaseDecoration(\''+${decoration.id}+'\');'">-</button>
+                            <input type="number" class="quantity-input" th:id="'decorationQty_'+${decoration.id}" value="0" min="0" readonly>
+                            <button class="quantity-btn" th:onclick="'increaseDecoration(\''+${decoration.id}+'\', \''+${decoration.name}+'\', '+${decoration.price}+', \''+${decoration.img}+'\');'">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 已选装饰列表 -->
+        <div class="selected-decorations">
+            <h3>已选装饰</h3>
+            <div id="selectedDecorationsList">
+                <div class="empty-state">
+                    <p>暂无选择装饰</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="#" id="toTop" style="display: block;"><span id="toTopHover" style="opacity: 1;"></span></a>
+<div th:replace="front/common/footer::html"></div>
+</body>
+</html>

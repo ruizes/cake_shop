@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.jesse.onecake.mapper.CakeDiyConfigMapper" >
+  <resultMap id="BaseResultMap" type="com.jesse.onecake.entity.CakeDiyConfig" >
+    <id column="id" property="id" jdbcType="VARCHAR" />
+    <result column="name" property="name" jdbcType="VARCHAR" />
+    <result column="base_id" property="baseId" jdbcType="VARCHAR" />
+    <result column="cream_id" property="creamId" jdbcType="VARCHAR" />
+    <result column="total_price" property="totalPrice" jdbcType="DOUBLE" />
+    <result column="img" property="img" jdbcType="VARCHAR" />
+    <result column="description" property="description" jdbcType="VARCHAR" />
+    <result column="status" property="status" jdbcType="VARCHAR" />
+    <result column="create_time" property="createTime" jdbcType="TIMESTAMP" />
+    <result column="update_time" property="updateTime" jdbcType="TIMESTAMP" />
+  </resultMap>
+
+  <select id="findDiyConfigById" parameterType="String" resultMap="BaseResultMap">
+    SELECT * FROM cake_diy_config 
+    WHERE id = #{id} AND status = 'normal'
+  </select>
+
+  <insert id="saveDiyConfig" parameterType="com.jesse.onecake.entity.CakeDiyConfig">
+    INSERT INTO cake_diy_config (
+      id, name, base_id, cream_id, total_price, img, description, status, create_time, update_time
+    ) VALUES (
+      #{id}, #{name}, #{baseId}, #{creamId}, #{totalPrice}, #{img}, #{description}, #{status}, #{createTime}, #{updateTime}
+    )
+  </insert>
+
+  <update id="updateDiyConfig" parameterType="com.jesse.onecake.entity.CakeDiyConfig">
+    UPDATE cake_diy_config 
+    SET 
+      name = #{name}, 
+      base_id = #{baseId}, 
+      cream_id = #{creamId}, 
+      total_price = #{totalPrice}, 
+      img = #{img}, 
+      description = #{description}, 
+      status = #{status}, 
+      update_time = #{updateTime}
+    WHERE id = #{id}
+  </update>
+</mapper>
