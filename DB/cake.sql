@@ -18,12 +18,12 @@ create table user
 	age      int          null,
 	username varchar(150) null,
 	password varchar(200) null,
-	`group`  varchar(40)  null,
+	user_group  varchar(40)  null,
 	gender   varchar(20)  null,
 	email    varchar(140) null,
-	phone    varchar(100) null
-)
-	comment '用户表';
+	phone    varchar(100) null,
+	address  varchar(200) null
+)comment '用户表';
 
 create table cake_order
 (

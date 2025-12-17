@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <link th:href="@{~/css/style.css}" rel="stylesheet" type="text/css" media="all" />
+<link th:href="@{~/css/themes.css}" rel="stylesheet" type="text/css" media="all" />
 <link th:href='@{http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800}' rel='stylesheet' type='text/css'>
 <link rel="stylesheet" th:href="@{https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.css}">
 <script type="text/javascript" th:src="@{~/js/jquery.min.js}"></script>
@@ -19,17 +20,37 @@
 <script type="text/javascript" th:src="@{~/js/move-top.js}"></script>
 <script type="text/javascript" th:src="@{~/js/easing.js}"></script>
 <script th:src="@{~/js/jquery.wmuSlider.js}"></script>
+<script th:src="@{~/js/theme-script.js}"></script>
    <script type="text/javascript">
-    // $(document).ready(() => {
-    //     $('#productList').load('/cake/home');
-    //     $('.example1').wmuSlider();
-    // });
-
+    $(document).ready(() => {
+        // 设置当前主题
+        const currentTheme = /*[[${currentTheme}]]*/ 'default';
+        setTheme(currentTheme);
+        
+        // 初始化轮播图
+        $('.example1').wmuSlider({
+            animation: 'fade',
+            animationDuration: 800,
+            slideshow: true,
+            slideshowDuration: 5000,
+            pauseOnHover: true,
+            navButtons: true,
+            pagination: true
+        });
+        
+        // 加载热销蛋糕数据
+        $('#productList').load('/cake/home');
+    });
 	</script>
 </head>
-<body>
+<body th:class="|theme-base theme-${currentTheme}|">
 	   <div th:replace="front/common/header::html" ></div>
 	   <div th:replace="front/common/category::html" ></div>
+       <!--节日主题提示信息-->
+       <div class="theme-info" style="text-align: center; padding: 10px; color: white; font-size: 14px; font-weight: 600;">
+           <span th:text="${themeDescription}">欢迎来到糕点世界</span>
+       </div>
+       
        <!--首页轮播图-->
        <div class="index-banner" id="productList" th:fragment="productList">
        	  <div class="wmuSlider example1" style="height: 580px;">
@@ -37,32 +58,23 @@
 				  <article  th:each="banner : ${bannerList}" style="position: relative; width: 100%; opacity: 1;">
 				   	<div class="banner-wrap">
 					   	<div class="slider-left">
-							<!--<img th:src="@{~/images/banner3.jpg}" alt=""/>-->
-							<img th:src="@{'../images/'+${banner.img}+'.jpg'}" alt=""/>
+							<img th:src="@{'../images/'+${banner.img}+'.jpg'}" alt="" th:title="${banner.name}"/>
 						</div>
 						 <div class="slider-right">
                              <h1 th:text="${banner.name}">Classic</h1>
                              <h2 th:text="${banner.category}">White</h2>
-                             <!--<p>&nbsp;</p>-->
-                             <!--th:onclick="'javascript:addCart(\''+${banner.id}+'\');'"-->
+                             <p style="margin: 15px 0; font-size: 14px; color: #666; line-height: 1.6;">
+                                 热销推荐 · 品质保证 · 新鲜制作
+                             </p>
                              <div class="btn" ><a th:href="@{'/cake/single/'+${banner.id}}">马上购买</a></div>
 						 </div>
 						 <div class="clear"></div>
 					 </div>
 					</article>
 				</div>
-                <a class="wmuSliderPrev">Previous</a><a class="wmuSliderNext">Next</a>
-                <ul class="wmuSliderPagination">
-                	<li><a href="#">0</a></li>
-                	<li><a href="#">1</a></li>
-                	<li><a href="#">2</a></li>
-                	<li><a href="#">3</a></li>
-                	<li><a href="#">4</a></li>
-                  </ul>
-
-				<script>
-					 $('.example1').wmuSlider();
-				</script>
+                <a class="wmuSliderPrev">Previous</a>
+                <a class="wmuSliderNext">Next</a>
+                <ul class="wmuSliderPagination"></ul>
              </div>
 	   </div>
 	   <div th:replace="front/common/footer::html" ></div>
