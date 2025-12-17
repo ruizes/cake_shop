@@ -78,3 +78,65 @@ create table cart_detail
   create_date datetime        null,
   update_date datetime        null
 ) comment '购物车详情表';
+
+-- DIY蛋糕相关表结构
+create table cake_base
+(
+  id varchar(64) not null primary key,
+  name varchar(100) null comment '胚体名称',
+  description varchar(500) null comment '描述',
+  price double(10,2) default '0.00' null comment '价格',
+  img varchar(200) null comment '图片地址',
+  status varchar(20) null comment '状态:normal/disabled',
+  create_time datetime null comment '创建时间',
+  update_time datetime null comment '更新时间'
+) comment '蛋糕胚体表';
+
+create table cake_cream
+(
+  id varchar(64) not null primary key,
+  name varchar(100) null comment '奶油名称',
+  description varchar(500) null comment '描述',
+  price double(10,2) default '0.00' null comment '价格',
+  color varchar(50) null comment '颜色',
+  img varchar(200) null comment '图片地址',
+  status varchar(20) null comment '状态:normal/disabled',
+  create_time datetime null comment '创建时间',
+  update_time datetime null comment '更新时间'
+) comment '奶油表';
+
+create table cake_decoration
+(
+  id varchar(64) not null primary key,
+  name varchar(100) null comment '装饰名称',
+  description varchar(500) null comment '描述',
+  price double(10,2) default '0.00' null comment '价格',
+  type varchar(50) null comment '装饰类型',
+  img varchar(200) null comment '图片地址',
+  status varchar(20) null comment '状态:normal/disabled',
+  create_time datetime null comment '创建时间',
+  update_time datetime null comment '更新时间'
+) comment '装饰表';
+
+create table cake_diy_config
+(
+  id varchar(64) not null primary key,
+  name varchar(100) null comment 'DIY蛋糕名称',
+  base_id varchar(64) null comment '关联胚体id',
+  cream_id varchar(64) null comment '关联奶油id',
+  total_price double(10,2) default '0.00' null comment '总价',
+  description varchar(500) null comment '描述',
+  status varchar(20) null comment '状态:normal/disabled',
+  create_time datetime null comment '创建时间',
+  update_time datetime null comment '更新时间'
+) comment 'DIY蛋糕配置表';
+
+create table cake_diy_decoration
+(
+  id varchar(64) not null primary key,
+  diy_config_id varchar(64) null comment '关联DIY配置id',
+  decoration_id varchar(64) null comment '关联装饰id',
+  quantity int default '1' null comment '数量',
+  create_time datetime null comment '创建时间',
+  update_time datetime null comment '更新时间'
+) comment 'DIY蛋糕装饰关联表';
