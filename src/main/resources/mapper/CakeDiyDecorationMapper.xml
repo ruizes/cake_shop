@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.jesse.onecake.mapper.CakeDiyDecorationMapper" >
+  <resultMap id="BaseResultMap" type="com.jesse.onecake.entity.CakeDiyDecoration" >
+    <id column="id" property="id" jdbcType="VARCHAR" />
+    <result column="diy_config_id" property="diyConfigId" jdbcType="VARCHAR" />
+    <result column="decoration_id" property="decorationId" jdbcType="VARCHAR" />
+    <result column="quantity" property="quantity" jdbcType="INTEGER" />
+    <result column="create_time" property="createTime" jdbcType="TIMESTAMP" />
+  </resultMap>
+
+  <select id="findDecorationsByDiyConfigId" parameterType="String" resultMap="BaseResultMap">
+    SELECT * FROM cake_diy_decoration 
+    WHERE diy_config_id = #{diyConfigId}
+  </select>
+
+  <insert id="batchSaveDecorations" parameterType="java.util.List">
+    INSERT INTO cake_diy_decoration (id, diy_config_id, decoration_id, quantity, create_time)
+    VALUES
+    <foreach collection="decorations" item="item" separator=",">
+      (#{item.id}, #{item.diyConfigId}, #{item.decorationId}, #{item.quantity}, #{item.createTime})
+    </foreach>
+  </insert>
+
+  <delete id="deleteDecorationsByDiyConfigId" parameterType="String">
+    DELETE FROM cake_diy_decoration 
+    WHERE diy_config_id = #{diyConfigId}
+  </delete>
+</mapper>
