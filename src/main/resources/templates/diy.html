@@ -1,0 +1,103 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <title>DIY蛋糕</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <link th:href="@{~/css/style.css}" rel="stylesheet" type="text/css" media="all" />
+    <link th:href="@{~/css/diy.css}" rel="stylesheet" type="text/css" media="all" />
+    <link th:href='@{http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800}' rel='stylesheet' type='text/css' />
+    <link rel="stylesheet" th:href="@{https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.css}">
+    <script type="text/javascript" th:src="@{~/js/jquery.min.js}"></script>
+    <!-- start menu -->
+    <link th:href="@{~/css/megamenu.css}" rel="stylesheet" type="text/css" media="all" />
+    <script type="text/javascript" th:src="@{~/js/megamenu.js}"></script>
+    <script>$(document).ready(function(){$(".megamenu").megamenu();});</script>
+    <!-- end menu -->
+    <!-- top scrolling -->
+    <script type="text/javascript" th:src="@{~/js/move-top.js}"></script>
+    <script type="text/javascript" th:src="@{~/js/easing.js}"></script>
+    <script type="text/javascript" th:src="@{~/js/diy.js}"></script>
+</head>
+<body>
+    <div th:replace="front/common/header::html"></div>
+    <div th:replace="front/common/category::html"></div>
+    
+    <!-- DIY蛋糕主容器 -->
+    <div class="diy-container">
+        <div class="diy-header">
+            <h1>个性化蛋糕DIY</h1>
+            <p>选择您喜欢的胚体、奶油和装饰，创造专属于您的美味蛋糕！</p>
+        </div>
+        
+        <div class="diy-content">
+            <!-- 蛋糕预览区域 -->
+            <div class="preview-section">
+                <div class="preview-header">
+                    <h2>蛋糕预览</h2>
+                    <div class="price-display">
+                        <span>总价: ¥<span id="totalPrice">0.00</span></span>
+                    </div>
+                </div>
+                <div class="cake-preview">
+                    <div class="cake-canvas" id="cakeCanvas">
+                        <!-- 蛋糕预览将通过JavaScript动态生成 -->
+                        <div class="cake-base" id="cakeBase"></div>
+                        <div class="cake-cream" id="cakeCream"></div>
+                        <div class="cake-decorations" id="cakeDecorations"></div>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn-reset" onclick="resetDiy()">重置</button>
+                    <button class="btn-save" onclick="saveDiy()">保存配置</button>
+                    <button class="btn-add-cart" onclick="addToCart()">加入购物车</button>
+                </div>
+            </div>
+            
+            <!-- 选择区域 -->
+            <div class="selection-section">
+                <!-- 胚体选择 -->
+                <div class="selection-category">
+                    <h3><i class="fa fa-circle-o"></i> 选择蛋糕胚体</h3>
+                    <div class="selection-grid" id="baseSelection">
+                        <!-- 胚体选项将通过JavaScript动态加载 -->
+                    </div>
+                </div>
+                
+                <!-- 奶油选择 -->
+                <div class="selection-category">
+                    <h3><i class="fa fa-paint-brush"></i> 选择奶油</h3>
+                    <div class="selection-grid" id="creamSelection">
+                        <!-- 奶油选项将通过JavaScript动态加载 -->
+                    </div>
+                </div>
+                
+                <!-- 装饰选择 -->
+                <div class="selection-category">
+                    <h3><i class="fa fa-star"></i> 选择装饰</h3>
+                    <div class="decoration-types">
+                        <button class="type-btn active" data-type="all">全部</button>
+                        <button class="type-btn" data-type="fruit">水果</button>
+                        <button class="type-btn" data-type="chocolate">巧克力</button>
+                        <button class="type-btn" data-type="candy">糖果</button>
+                        <button class="type-btn" data-type="flower">花朵</button>
+                    </div>
+                    <div class="selection-grid" id="decorationSelection">
+                        <!-- 装饰选项将通过JavaScript动态加载 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div th:replace="front/common/footer::html"></div>
+    
+    <a href="#" id="toTop" style="display: block;"><span id="toTopHover" style="opacity: 1;"></span></a>
+    
+    <script type="text/javascript">
+        $(document).ready(function(){
+            loadDiyOptions();
+        });
+    </script>
+</body>
+</html>
