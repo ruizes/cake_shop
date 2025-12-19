@@ -11,6 +11,10 @@
           type='text/css'>
     <script type="text/javascript" th:src="@{~/js/jquery.min.js}"></script>
     <script type="text/javascript" th:src="@{~/js/notyf.min.js}"></script>
+    <!-- Three.js library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- 3D Cake Viewer -->
+    <script type="text/javascript" th:src="@{~/js/cakeViewer.js}"></script>
     <!-- start menu -->
     <link th:href="@{~/css/megamenu.css}" rel="stylesheet" type="text/css" media="all"/>
     <script type="text/javascript" th:src="@{~/js/megamenu.js}"></script>
@@ -19,6 +23,31 @@
     });</script>
     <!-- end menu -->
     <script type="text/javascript" th:src="@{~/js/move-top.js}"></script>
+    <style>
+        #cake-3d-viewer {
+            width: 100%;
+            height: 400px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .view-toggle {
+            margin-bottom: 10px;
+        }
+        .view-toggle button {
+            padding: 8px 16px;
+            margin-right: 10px;
+            border: 1px solid #ddd;
+            background: #fff;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .view-toggle button.active {
+            background: #ff6666;
+            color: #fff;
+            border-color: #ff6666;
+        }
+    </style>
 </head>
 <body style="background: #fff;">
 <div th:replace="front/common/header::html"></div>
@@ -26,28 +55,43 @@
     <div class="inside-box clearfix">
         <dl class="base-warp inside-dl">
             <dt>
-                <!--大图-->
-                <ul class="pho-tab js-pho-tab">
-                    <li style="display: list-item;"><img style="width:100%;" alt=""  th:src="@{'~/images/'+${cake.img}+'.jpg'}"></li>
-                    <li style="display: none;">
-                        <img style="width:100%;" alt="" >
-                    </li>
-                    <li style="display: none;">
-                        <img style="width:100%;" alt="" >
-                    </li>
-                </ul>
-                <!--缩略图-->
-                <ul class="pho-tac js-pho-tac">
-                    <li class="pho-cur">
-                        <img style="width:100%;" alt="" src="http://allcake.oss-cn-hangzhou.aliyuncs.com/system/products/pics/000/000/057/original/_DSC5987_%E5%89%AF%E6%9C%AC.jpg?1453114118">
-                    </li>
-                    <li class="">
-                        <img style="width:100%;" alt="" src="http://allcake.oss-cn-hangzhou.aliyuncs.com/system/products/sub_pics/000/000/057/original/_DSC6017_%E5%89%AF%E6%9C%AC.jpg?1453114118">
-                    </li>
-                    <li class="">
-                        <img style="width:100%;" alt="" src="http://allcake.oss-cn-hangzhou.aliyuncs.com/system/products/pic_thirds/000/000/057/original/_DSC6001_%E5%89%AF%E6%9C%AC.jpg?1453114118">
-                    </li>
-                </ul>
+                <!-- 视图切换 -->
+                <div class="view-toggle">
+                    <button id="image-view-btn" class="active" onclick="showImageView()">图片视图</button>
+                    <button id="3d-view-btn" onclick="show3DView()">3D视图</button>
+                </div>
+                
+                <!-- 图片视图 -->
+                <div id="image-view" style="display: block;">
+                    <ul class="pho-tab js-pho-tab">
+                        <li style="display: list-item;"><img style="width:100%;" alt=""  th:src="@{'~/images/'+${cake.img}+'.jpg'}"></li>
+                        <li style="display: none;">
+                            <img style="width:100%;" alt="" >
+                        </li>
+                        <li style="display: none;">
+                            <img style="width:100%;" alt="" >
+                        </li>
+                    </ul>
+                    <ul class="pho-tac js-pho-tac">
+                        <li class="pho-cur">
+                            <img style="width:100%;" alt="" src="http://allcake.oss-cn-hangzhou.aliyuncs.com/system/products/pics/000/000/057/original/_DSC5987_%E5%89%AF%E6%9C%AC.jpg?1453114118">
+                        </li>
+                        <li class="">
+                            <img style="width:100%;" alt="" src="http://allcake.oss-cn-hangzhou.aliyuncs.com/system/products/sub_pics/000/000/057/original/_DSC6017_%E5%89%AF%E6%9C%AC.jpg?1453114118">
+                        </li>
+                        <li class="">
+                            <img style="width:100%;" alt="" src="http://allcake.oss-cn-hangzhou.aliyuncs.com/system/products/pic_thirds/000/000/057/original/_DSC6001_%E5%89%AF%E6%9C%AC.jpg?1453114118">
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- 3D视图 -->
+                <div id="3d-view" style="display: none;">
+                    <div id="cake-3d-viewer"></div>
+                    <p style="text-align: center; margin-top: 10px; font-size: 12px; color: #666;">
+                        拖动鼠标旋转查看 | 滚轮缩放
+                    </p>
+                </div>
                 <p class="inside-info">The cake is best served within 2-3 hours after receipt, most suitable for storage at 0 ° C ~ 8 ° C, and eat within 24 hours.
             </dt>
             <dd>
@@ -91,12 +135,12 @@
 
     $('#addToCart').on('click', function(){
         let notyf = new Notyf();
-        let isUser = [[${#httpServletRequest.remoteUser}]]+'';
-        if (isUser === 0) {
+        let isUser = /*[[${#httpServletRequest.remoteUser}]]*/ null;
+        if (!isUser) {
             notyf.alert('您尚未登陆   2秒后跳转到登录页');
             setTimeout(function(){ window.location.href = '/cake/login'; }, 2000);
         }
-        let id = [[${cake.id}]];
+        let id = /*[[${cake.id}]]*/ 0;
         let quantity = $('#quantity').val();
         $.post('/cart/addCart',
             {
@@ -120,11 +164,11 @@
         sum();
     });
 
-     sum = () => {
-        let price = parseFloat([[${cake.price}]]);
+    function sum() {
+        let price = parseFloat(/*[[${cake.price}]]*/ 0);
         let quantity = parseFloat($('#quantity').val());
         let totalPrice = (price * quantity).toFixed(2);
-        $('#totalPrice').html('￥'+totalPrice);
+        $('#totalPrice').html('￥' + totalPrice);
     };
 
     function increment() {
@@ -148,6 +192,23 @@
             quantity.val(1);
         }
         sum();
+    }
+
+    // 视图切换函数
+    function showImageView() {
+        document.getElementById('image-view').style.display = 'block';
+        document.getElementById('3d-view').style.display = 'none';
+        document.getElementById('image-view-btn').classList.add('active');
+        document.getElementById('3d-view-btn').classList.remove('active');
+    }
+    
+    function show3DView() {
+        document.getElementById('image-view').style.display = 'none';
+        document.getElementById('3d-view').style.display = 'block';
+        document.getElementById('image-view-btn').classList.remove('active');
+        document.getElementById('3d-view-btn').classList.add('active');
+        // 初始化3D查看器
+        initCakeViewer();
     }
 
 </script>
