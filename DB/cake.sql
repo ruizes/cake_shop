@@ -21,9 +21,9 @@ create table user
 	`group`  varchar(40)  null,
 	gender   varchar(20)  null,
 	email    varchar(140) null,
-	phone    varchar(100) null
-)
-	comment '用户表';
+	phone    varchar(100) null,
+	address  varchar(200) null
+)	comment '用户表';
 
 create table cake_order
 (

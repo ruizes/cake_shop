@@ -33,8 +33,12 @@
     function getCartCount() {
         $.post('/cart/cartCount',
             function(data){
-                var json = eval(data);
-                $('#cartCount').html(' (' + json.count + ')');
+                // 正确处理JSON响应
+                $('#cartCount').html(' (' + data.count + ')');
+            })
+            .fail(function() {
+                // 如果请求失败（例如用户未登录），设置购物车数量为0
+                $('#cartCount').html(' (0)');
             });
     }
 </script>
