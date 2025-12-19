@@ -38,7 +38,7 @@
 				   	<div class="banner-wrap">
 					   	<div class="slider-left">
 							<!--<img th:src="@{~/images/banner3.jpg}" alt=""/>-->
-							<img th:src="@{'../images/'+${banner.img}+'.jpg'}" alt=""/>
+							<img th:src="@{~/images/}+${banner.img}+'.jpg'" alt=""/>
 						</div>
 						 <div class="slider-right">
                              <h1 th:text="${banner.name}">Classic</h1>
