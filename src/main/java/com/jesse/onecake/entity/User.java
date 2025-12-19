@@ -21,7 +21,7 @@ public class User extends IdEntity implements Serializable {
     @Column(name = "age")
     private Integer age;
 
-    @Column(name = "user_group")
+    @Column(name = "`group`")
     private String userGroup;
 
     @Column(name="gender")

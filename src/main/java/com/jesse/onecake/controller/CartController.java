@@ -35,9 +35,14 @@ public class CartController extends BaseController<CartBiz,Cart> {
     public @ResponseBody
     Object cartCount () {
         Map<String,Integer> map = new HashMap<>();
-        User user = userMapper.findByName(UserUtils.getUserName());
-        Integer count = cartDetailMapper.selectCountCartDetailByUserId(user.getId().toString());
-        map.put("count",count);
+        try {
+            User user = userMapper.findByName(UserUtils.getUserName());
+            Integer count = cartDetailMapper.selectCountCartDetailByUserId(user.getId().toString());
+            map.put("count",count);
+        } catch (Exception e) {
+            // 如果用户未登录或其他错误，返回购物车数量为0
+            map.put("count", 0);
+        }
         return map;
     }
 

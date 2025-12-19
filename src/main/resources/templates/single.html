@@ -7,10 +7,15 @@
     <link th:href="@{~/css/style.css}" rel="stylesheet" type="text/css" media="all"/>
     <link th:href="@{~/css/single.css}" rel="stylesheet" type="text/css" media="all"/>
     <link th:href="@{~/css/notyf.min.css}" rel="stylesheet" type="text/css" media="all"/> <!--notify通知插件-->
+    <link th:href="@{~/css/cakeViewer.css}" rel="stylesheet" type="text/css" media="all"/> <!--3D模型查看器样式-->
     <link th:href='@{http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800}' rel='stylesheet'
           type='text/css'>
     <script type="text/javascript" th:src="@{~/js/jquery.min.js}"></script>
     <script type="text/javascript" th:src="@{~/js/notyf.min.js}"></script>
+    <!-- Three.js库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- 3D模型查看器脚本 -->
+    <script type="text/javascript" th:src="@{~/js/cakeViewer.js}"></script>
     <!-- start menu -->
     <link th:href="@{~/css/megamenu.css}" rel="stylesheet" type="text/css" media="all"/>
     <script type="text/javascript" th:src="@{~/js/megamenu.js}"></script>
@@ -26,28 +31,18 @@
     <div class="inside-box clearfix">
         <dl class="base-warp inside-dl">
             <dt>
-                <!--大图-->
-                <ul class="pho-tab js-pho-tab">
-                    <li style="display: list-item;"><img style="width:100%;" alt=""  th:src="@{'~/images/'+${cake.img}+'.jpg'}"></li>
-                    <li style="display: none;">
-                        <img style="width:100%;" alt="" >
-                    </li>
-                    <li style="display: none;">
-                        <img style="width:100%;" alt="" >
-                    </li>
-                </ul>
-                <!--缩略图-->
-                <ul class="pho-tac js-pho-tac">
-                    <li class="pho-cur">
-                        <img style="width:100%;" alt="" src="http://allcake.oss-cn-hangzhou.aliyuncs.com/system/products/pics/000/000/057/original/_DSC5987_%E5%89%AF%E6%9C%AC.jpg?1453114118">
-                    </li>
-                    <li class="">
-                        <img style="width:100%;" alt="" src="http://allcake.oss-cn-hangzhou.aliyuncs.com/system/products/sub_pics/000/000/057/original/_DSC6017_%E5%89%AF%E6%9C%AC.jpg?1453114118">
-                    </li>
-                    <li class="">
-                        <img style="width:100%;" alt="" src="http://allcake.oss-cn-hangzhou.aliyuncs.com/system/products/pic_thirds/000/000/057/original/_DSC6001_%E5%89%AF%E6%9C%AC.jpg?1453114118">
-                    </li>
-                </ul>
+                <!-- 3D模型查看器 -->
+                <div id="cakeViewer" class="cake-viewer-container"></div>
+                <div class="cake-viewer-info">
+                    <strong>3D预览功能</strong><br>
+                    鼠标拖拽旋转 | 滚轮缩放 | 空格键暂停/继续自动旋转
+                </div>
+                <!-- 传统图片展示（可选） -->
+                <div style="margin-top: 20px; display: none;">
+                    <ul class="pho-tab js-pho-tab">
+                        <li style="display: list-item;"><img style="width:100%;" alt=""  th:src="@{'~/images/'+${cake.img}+'.jpg'}"></li>
+                    </ul>
+                </div>
                 <p class="inside-info">The cake is best served within 2-3 hours after receipt, most suitable for storage at 0 ° C ~ 8 ° C, and eat within 24 hours.
             </dt>
             <dd>
@@ -150,5 +145,32 @@
         sum();
     }
 
-</script>
+    <script type="text/javascript">
+        // 页面加载完成后初始化3D模型查看器
+        $(document).ready(function() {
+            // 初始化3D蛋糕查看器
+            if (typeof initCakeViewer !== 'undefined') {
+                try {
+                    // 为当前蛋糕创建3D查看器实例，传入模型URL
+                    const cakeViewer = initCakeViewer('cakeViewer', '/models/cake_model.json');
+                    
+                    // 添加控制按钮功能
+                    // 这里可以添加更多自定义控制功能
+                    console.log('3D蛋糕查看器初始化成功');
+                } catch (error) {
+                    console.error('3D蛋糕查看器初始化失败:', error);
+                    // 如果3D查看器初始化失败，显示传统图片展示
+                    $('#cakeViewer').hide();
+                    $('.cake-viewer-info').hide();
+                    $('.pho-tab').parent().show();
+                }
+            } else {
+                console.warn('3D蛋糕查看器脚本未加载');
+                // 显示传统图片展示
+                $('#cakeViewer').hide();
+                $('.cake-viewer-info').hide();
+                $('.pho-tab').parent().show();
+            }
+        });
+    </script>
 </html>
