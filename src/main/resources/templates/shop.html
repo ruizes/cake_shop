@@ -344,6 +344,33 @@
                         </div>
                     </div><!--单物品结尾标签-->
                 </div>
+                                <!-- 空状态兜底：cakeList为null/空集合时显示 -->
+                <div th:else class="empty-cake-list">
+                    <div class="prolist">
+                        <ul>
+                            <li class="clearfix empty-item">
+                                <!-- 空状态占位图片 -->
+                                <div class="imgs">
+                                    <img th:src="@{~/images/cake5.jpg}" alt="暂无商品" width="200">
+                                </div>
+                                <div class="infos">
+                                    <h2 style="color:#999;">暂无蛋糕商品</h2>
+                                    <div class="desc" style="color:#999;">
+                                        抱歉，当前暂无上架的蛋糕商品，敬请期待~
+                                    </div>
+                                    <div class="buy clearfix">
+                                        <div class="btn_buy">
+                                            <a th:href="@{'/cake/single/5'}">
+                                                <i class="fa  fa-cart-plus"></i>立即购买
+                                            </a>
+                                        </div>
+                                        <div class="price" style="color:#999;">￥0.00 / 磅</div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
             </div>
 
         </div>
