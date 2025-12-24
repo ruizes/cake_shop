@@ -1,0 +1,183 @@
+/* 节日主题样式 */
+/* 基础主题重置 */
+body.festival-theme {
+    transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+/* 圣诞主题 */
+body.christmas-theme {
+    background-color: #1a1a1a;
+    color: #ffffff;
+    background-image: url('../images/christmas-bg.jpg');
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+
+body.christmas-theme .index-banner {
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+}
+
+body.christmas-theme .slider-right h1,
+body.christmas-theme .slider-right h2 {
+    color: #c8102e;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+body.christmas-theme .btn a {
+    background-color: #c8102e;
+    color: #ffffff;
+    border-color: #c8102e;
+}
+
+body.christmas-theme .btn a:hover {
+    background-color: #9c0a20;
+    border-color: #9c0a20;
+}
+
+body.christmas-theme .header-top,
+body.christmas-theme .header-bottom {
+    background-color: rgba(24, 24, 24, 0.95);
+    border-bottom-color: #c8102e;
+}
+
+body.christmas-theme .cssmenu ul li a,
+body.christmas-theme .bottom-menu ul li a {
+    color: #ffffff;
+}
+
+body.christmas-theme .cssmenu ul li a:hover,
+body.christmas-theme .bottom-menu ul li a:hover {
+    color: #c8102e;
+}
+
+/* 春季主题 */
+body.spring-theme {
+    background-color: #f0f8ff;
+    color: #2e7d32;
+    background-image: url('../images/spring-bg.jpg');
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+
+body.spring-theme .index-banner {
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+}
+
+body.spring-theme .slider-right h1,
+body.spring-theme .slider-right h2 {
+    color: #2e7d32;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+body.spring-theme .btn a {
+    background-color: #2e7d32;
+    color: #ffffff;
+    border-color: #2e7d32;
+}
+
+body.spring-theme .btn a:hover {
+    background-color: #1b5e20;
+    border-color: #1b5e20;
+}
+
+body.spring-theme .header-top,
+body.spring-theme .header-bottom {
+    background-color: rgba(248, 248, 248, 0.95);
+    border-bottom-color: #2e7d32;
+}
+
+body.spring-theme .cssmenu ul li a,
+body.spring-theme .bottom-menu ul li a {
+    color: #2e7d32;
+}
+
+body.spring-theme .cssmenu ul li a:hover,
+body.spring-theme .bottom-menu ul li a:hover {
+    color: #1b5e20;
+}
+
+/* 节日动画效果 */
+.snowflake {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: #fff;
+    border-radius: 50%;
+    animation: snowfall 10s linear infinite;
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+@keyframes snowfall {
+    0% {
+        transform: translateY(-100px) rotate(0deg);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.8;
+    }
+    90% {
+        opacity: 0.8;
+    }
+    100% {
+        transform: translateY(calc(100vh + 100px)) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* 春季花瓣效果 */
+.petal {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background-color: #e91e63;
+    border-radius: 50%;
+    animation: petalfall 8s linear infinite;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+@keyframes petalfall {
+    0% {
+        transform: translateY(-100px) rotate(0deg);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.7;
+    }
+    90% {
+        opacity: 0.7;
+    }
+    100% {
+        transform: translateY(calc(100vh + 100px)) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* 轮播图增强 */
+.wmuSlider .wmuSliderWrapper article {
+    transition: transform 0.5s ease, opacity 0.5s ease;
+}
+
+.wmuSlider .wmuSliderWrapper article:hover {
+    transform: scale(1.02);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    body.christmas-theme .slider-right h1,
+    body.spring-theme .slider-right h1 {
+        font-size: 2.5em;
+    }
+    
+    body.christmas-theme .slider-right h2,
+    body.spring-theme .slider-right h2 {
+        font-size: 2em;
+    }
+}
