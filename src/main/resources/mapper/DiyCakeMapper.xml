@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jesse.onecake.mapper.DiyCakeMapper">
+    <resultMap id="BaseResultMap" type="com.jesse.onecake.entity.DiyCake">
+        <id column="id" property="id" jdbcType="VARCHAR"/>
+        <result column="cake_base_id" property="cakeBaseId" jdbcType="VARCHAR"/>
+        <result column="cream_id" property="creamId" jdbcType="VARCHAR"/>
+        <result column="decorations" property="decorations" jdbcType="VARCHAR"/>
+        <result column="total_price" property="totalPrice" jdbcType="DOUBLE"/>
+        <result column="custom_message" property="customMessage" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+    </resultMap>
+    
+    <sql id="Base_Column_List">
+        id, cake_base_id, cream_id, decorations, total_price, custom_message, create_time, create_user
+    </sql>
+</mapper>
