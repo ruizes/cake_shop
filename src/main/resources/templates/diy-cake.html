@@ -1,0 +1,207 @@
+<!DOCTYPE HTML>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>个性化蛋糕DIY</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link th:href="@{~/css/style.css}" rel="stylesheet" type="text/css" media="all" />
+<link th:href='@{http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800}' rel='stylesheet' type='text/css'>
+<link rel="stylesheet" th:href="@{https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.css}">
+<script type="text/javascript" th:src="@{~/js/jquery.min.js}"></script>
+<script type="text/javascript" th:src="@{~/js/notyf.min.js}"></script>
+<link th:href="@{~/css/notyf.min.css}" rel="stylesheet" type="text/css" media="all" />
+</head>
+<body>
+	<div th:replace="front/common/header::html"></div>
+	<div th:replace="front/common/category::html"></div>
+
+	<div class="main">
+		<div class="container">
+			<h1 class="text-center">个性化蛋糕DIY</h1>
+			
+			<div class="row">
+				<div class="col-md-6">
+					<h2>蛋糕预览</h2>
+					<div id="cake-preview" style="height: 400px; border: 2px solid #ddd; background-color: #fff; text-align: center; padding: 20px;">
+						<img id="preview-image" src="" alt="蛋糕预览" style="max-width: 100%; max-height: 350px;" />
+						<div id="preview-text" style="margin-top: 20px; font-size: 20px; color: #333;">请选择蛋糕组件</div>
+					</div>
+				</div>
+				
+				<div class="col-md-6">
+					<h2>价格信息</h2>
+					<div id="price-info" style="border: 2px solid #ddd; padding: 20px; background-color: #f9f9f9;">
+						<div id="base-price" style="margin-bottom: 15px;"><strong>胚体价格:</strong> <span id="base-price-value">¥0.00</span></div>
+						<div id="cream-price" style="margin-bottom: 15px;"><strong>奶油价格:</strong> <span id="cream-price-value">¥0.00</span></div>
+						<div id="decoration-price" style="margin-bottom: 15px;"><strong>装饰价格:</strong> <span id="decoration-price-value">¥0.00</span></div>
+						<hr style="border: 1px solid #ddd;" />
+						<div id="total-price" style="font-size: 24px; color: #e74c3c;"><strong>总价:</strong> <span id="total-price-value">¥0.00</span></div>
+					</div>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-md-4">
+					<h2>选择蛋糕胚体</h2>
+					<div id="bases-container" class="component-container">
+						<div th:each="base : ${bases}" class="component-item">
+							<input type="radio" name="base" th:value="${base.id}" id="base-${base.id}" />
+							<label for="base-${base.id}">
+								<img th:src="@{/images/}+${base.img}+'.jpg'" th:alt="${base.name}" style="width: 100px; height: 100px; border: 2px solid #ddd;" />
+								<br />
+								<span th:text="${base.name}"></span>
+								<br />
+								<span th:text="'¥' + ${base.price}"></span>
+							</label>
+						</div>
+					</div>
+				</div>
+				
+				<div class="col-md-4">
+					<h2>选择奶油</h2>
+					<div id="creams-container" class="component-container">
+						<div th:each="cream : ${creams}" class="component-item">
+							<input type="radio" name="cream" th:value="${cream.id}" id="cream-${cream.id}" />
+							<label for="cream-${cream.id}">
+								<img th:src="@{/images/}+${cream.img}+'.jpg'" th:alt="${cream.name}" style="width: 100px; height: 100px; border: 2px solid #ddd;" />
+								<br />
+								<span th:text="${cream.name}"></span>
+								<br />
+								<span th:text="'¥' + ${cream.price}"></span>
+							</label>
+						</div>
+					</div>
+				</div>
+				
+				<div class="col-md-4">
+					<h2>选择装饰</h2>
+					<div id="decorations-container" class="component-container">
+						<div th:each="decoration : ${decorations}" class="component-item">
+							<input type="checkbox" name="decoration" th:value="${decoration.id}" id="decoration-${decoration.id}" />
+							<label for="decoration-${decoration.id}">
+								<img th:src="@{/images/}+${decoration.img}+'.jpg'" th:alt="${decoration.name}" style="width: 100px; height: 100px; border: 2px solid #ddd;" />
+								<br />
+								<span th:text="${decoration.name}"></span>
+								<br />
+								<span th:text="'¥' + ${decoration.price}"></span>
+							</label>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-md-12 text-center">
+					<button id="save-diy-cake" class="btn btn-primary" style="font-size: 18px; padding: 10px 30px;">保存DIY蛋糕</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="front/common/footer::html"></div>
+
+	<script type="text/javascript">
+		$(document).ready(function() {
+			var selectedBase = null;
+			var selectedCream = null;
+			var selectedDecorations = [];
+
+			// 初始化价格显示
+			updatePrice();
+
+			// 胚体选择事件
+			$('input[name="base"]').change(function() {
+				selectedBase = $(this).val();
+				updatePreview();
+				updatePrice();
+			});
+
+			// 奶油选择事件
+			$('input[name="cream"]').change(function() {
+				selectedCream = $(this).val();
+				updatePreview();
+				updatePrice();
+			});
+
+			// 装饰选择事件
+			$('input[name="decoration"]').change(function() {
+				selectedDecorations = $('input[name="decoration"]:checked').map(function() {
+					return $(this).val();
+				}).get();
+				updatePrice();
+			});
+
+			// 更新预览
+			function updatePreview() {
+				if (selectedBase && selectedCream) {
+					// 这里可以根据选择的组件生成预览图，暂时使用第一张图片
+					$('#preview-image').attr('src', '/images/cake-1914463_1920.jpg');
+					$('#preview-text').text('蛋糕预览');
+				} else {
+					$('#preview-image').attr('src', '');
+					$('#preview-text').text('请选择蛋糕组件');
+				}
+			}
+
+			// 更新价格
+			function updatePrice() {
+				if (selectedBase && selectedCream) {
+					var baseId = selectedBase;
+					var creamId = selectedCream;
+					var decorationIds = selectedDecorations;
+
+					// 发送请求计算价格
+					$.ajax({
+						url: '/cake/diy/calculate',
+						type: 'POST',
+						data: {
+							baseId: baseId,
+							creamId: creamId,
+							decorationIds: decorationIds
+						},
+						success: function(totalPrice) {
+							$('#total-price-value').text('¥' + totalPrice);
+						},
+						error: function() {
+							$('#total-price-value').text('¥0.00');
+						}
+					});
+				} else {
+					$('#total-price-value').text('¥0.00');
+				}
+			}
+
+			// 保存DIY蛋糕
+			$('#save-diy-cake').click(function() {
+				if (selectedBase && selectedCream) {
+					var baseId = selectedBase;
+					var creamId = selectedCream;
+					var decorationIds = selectedDecorations;
+
+					// 发送请求保存DIY蛋糕
+					$.ajax({
+						url: '/cake/diy/save',
+						type: 'POST',
+						data: {
+							baseId: baseId,
+							creamId: creamId,
+							decorationIds: decorationIds
+						},
+						success: function(cakeId) {
+							var notyf = new Notyf();
+							notyf.success('DIY蛋糕保存成功！蛋糕ID: ' + cakeId);
+						},
+						error: function() {
+							var notyf = new Notyf();
+							notyf.error('保存失败，请稍后重试！');
+						}
+					});
+				} else {
+					var notyf = new Notyf();
+					notyf.error('请至少选择一个胚体和一种奶油！');
+				}
+			});
+		});
+	</script>
+</body>
+</html>
