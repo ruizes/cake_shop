@@ -37,14 +37,11 @@
 				  <article  th:each="banner : ${bannerList}" style="position: relative; width: 100%; opacity: 1;">
 				   	<div class="banner-wrap">
 					   	<div class="slider-left">
-							<!--<img th:src="@{~/images/banner3.jpg}" alt=""/>-->
 							<img th:src="@{'../images/'+${banner.img}+'.jpg'}" alt=""/>
 						</div>
 						 <div class="slider-right">
                              <h1 th:text="${banner.name}">Classic</h1>
                              <h2 th:text="${banner.category}">White</h2>
-                             <!--<p>&nbsp;</p>-->
-                             <!--th:onclick="'javascript:addCart(\''+${banner.id}+'\');'"-->
                              <div class="btn" ><a th:href="@{'/cake/single/'+${banner.id}}">马上购买</a></div>
 						 </div>
 						 <div class="clear"></div>
