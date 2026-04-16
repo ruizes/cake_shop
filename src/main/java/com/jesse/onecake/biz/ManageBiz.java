@@ -81,14 +81,18 @@ public class ManageBiz extends BaseBiz<UserMapper, User> {
         return "/manage/product-detail";
     }
 
-    public String saveOrUpdateProduct(Cake cake, String isBanner, Model model) {
+    public String saveOrUpdateProduct(Cake cake, String isBanner, String isOpportunity, Model model) {
         if ("on".equals(isBanner)) {
             cake.setBanner(CakeEnum.ON_BANNER.getValue());
         } else {
             cake.setBanner(CakeEnum.NOT_ON_BANNER.getValue());
         }
+        if ("on".equals(isOpportunity)) {
+            cake.setIsOpportunity("true");
+        } else {
+            cake.setIsOpportunity("false");
+        }
         if ("".equals(cake.getId()) || cake.getId() == null) {
-            //执行插入新数据
             cake.setId(idService.genId());
             this.cakeMapper.insertSelective(cake);
         } else {
