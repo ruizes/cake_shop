@@ -1,72 +1,229 @@
 <!DOCTYPE HTML>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
+<html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-<title>首页</title>
+<title>首页 - 特色蛋糕</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<link th:href="@{~/css/style.css}" rel="stylesheet" type="text/css" media="all" />
-<link th:href='@{http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800}' rel='stylesheet' type='text/css'>
-<link rel="stylesheet" th:href="@{https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.css}">
-<script type="text/javascript" th:src="@{~/js/jquery.min.js}"></script>
-<script type="text/javascript" th:src="@{~/js/shuffle.js}"></script>
-<script type="text/javascript" th:src="@{~/js/swiper.min.js}"></script>
-	<!-- start menu -->
-<link th:href="@{~/css/megamenu.css}" rel="stylesheet" type="text/css" media="all" />
-<script type="text/javascript" th:src="@{~/js/megamenu.js}"></script>
-<script>$(document).ready(function(){$(".megamenu").megamenu();});</script>
-<!-- end menu -->
-<!-- top scrolling -->
-<script type="text/javascript" th:src="@{~/js/move-top.js}"></script>
-<script type="text/javascript" th:src="@{~/js/easing.js}"></script>
-<script th:src="@{~/js/jquery.wmuSlider.js}"></script>
-   <script type="text/javascript">
-    // $(document).ready(() => {
-    //     $('#productList').load('/cake/home');
-    //     $('.example1').wmuSlider();
-    // });
-
-	</script>
+<link href="../css/style.css" rel="stylesheet" type="text/css" media="all" />
+<link href='http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
+<link rel="stylesheet" href="https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.css">
+<script type="text/javascript" src="../js/jquery.min.js"></script>
+<script type="text/javascript" src="../js/shuffle.js"></script>
+<script type="text/javascript" src="../js/swiper.min.js"></script>
+<link href="../css/megamenu.css" rel="stylesheet" type="text/css" media="all" />
+<script type="text/javascript" src="../js/megamenu.js"></script>
+<script type="text/javascript" src="../js/move-top.js"></script>
+<script type="text/javascript" src="../js/easing.js"></script>
+<script src="../js/jquery.wmuSlider.js"></script>
+<style>
+.banner-price {
+	color: #AA1F24 !important;
+	font-size: 1.8em !important;
+	font-weight: bold;
+	margin: 10px 0;
+}
+.banner-btn a {
+	background: #AA1F24;
+	color: #fff !important;
+	border-color: #AA1F24;
+	font-weight: bold;
+	transition: all 0.3s ease;
+}
+.banner-btn a:hover {
+	background: #8B1A1A;
+	border-color: #8B1A1A;
+	color: #fff !important;
+}
+.banner-btn a i {
+	margin-right: 8px;
+}
+.slider-left img {
+	max-height: 450px;
+	object-fit: contain;
+}
+.wmuSlider {
+	min-height: 500px;
+}
+</style>
 </head>
 <body>
-	   <div th:replace="front/common/header::html" ></div>
-	   <div th:replace="front/common/category::html" ></div>
-       <!--首页轮播图-->
-       <div class="index-banner" id="productList" th:fragment="productList">
-       	  <div class="wmuSlider example1" style="height: 580px;">
-			  <div class="wmuSliderWrapper" >
-				  <article  th:each="banner : ${bannerList}" style="position: relative; width: 100%; opacity: 1;">
-				   	<div class="banner-wrap">
-					   	<div class="slider-left">
-							<!--<img th:src="@{~/images/banner3.jpg}" alt=""/>-->
-							<img th:src="@{'../images/'+${banner.img}+'.jpg'}" alt=""/>
-						</div>
-						 <div class="slider-right">
-                             <h1 th:text="${banner.name}">Classic</h1>
-                             <h2 th:text="${banner.category}">White</h2>
-                             <!--<p>&nbsp;</p>-->
-                             <!--th:onclick="'javascript:addCart(\''+${banner.id}+'\');'"-->
-                             <div class="btn" ><a th:href="@{'/cake/single/'+${banner.id}}">马上购买</a></div>
-						 </div>
-						 <div class="clear"></div>
-					 </div>
-					</article>
-				</div>
-                <a class="wmuSliderPrev">Previous</a><a class="wmuSliderNext">Next</a>
-                <ul class="wmuSliderPagination">
-                	<li><a href="#">0</a></li>
-                	<li><a href="#">1</a></li>
-                	<li><a href="#">2</a></li>
-                	<li><a href="#">3</a></li>
-                	<li><a href="#">4</a></li>
-                  </ul>
+    <div class="header-top">
+        <div class="wrap">
+            <div class="logo" style="height: 2.5em;width: 12.5em">
+                <a href="./index.html"><img src="../images/logo_girl.png" alt=""/></a>
+            </div>
+            <div class="cssmenu">
+                <ul>
+                    <li><a class="color4" href="#">你好,访客</a></li>
+                    <li><a class="color5" href="#">购物车 (0)</a></li>
+                    <li><a class="color8" href="#">个人中心</a></li>
+                </ul>
+            </div>
+            <div class="clear"></div>
+        </div>
+    </div>
 
-				<script>
-					 $('.example1').wmuSlider();
-				</script>
-             </div>
-	   </div>
-	   <div th:replace="front/common/footer::html" ></div>
-        <a href="#" id="toTop" style="display: block;"><span id="toTopHover" style="opacity: 1;"></span></a>
+    <div class="header-bottom">
+        <div class="wrap">
+            <div class="top-nav">
+                <ul class="megamenu skyblue">
+                    <li><a class="color1" href="./index.html">首页</a></li>
+                    <li><a class="color2" href="#">蛋糕</a></li>
+                    <li><a class="color2" href="#">干点</a></li>
+                    <li><a class="color2" href="#">下午茶</a></li>
+                    <li><a class="color2" href="#">全部商品</a></li>
+                </ul>
+            </div>
+            <div class="clear"></div>
+        </div>
+    </div>
 
+    <div class="index-banner" id="productList">
+        <div class="wmuSlider example1">
+            <div class="wmuSliderWrapper">
+                <article style="position: relative; width: 100%; opacity: 1;">
+                    <div class="banner-wrap">
+                        <div class="slider-left">
+                            <img src="../images/cake-1914463_1920.jpg" alt="草莓鲜奶蛋糕"/>
+                        </div>
+                        <div class="slider-right">
+                            <h1>草莓鲜奶</h1>
+                            <h2>生日蛋糕</h2>
+                            <p class="banner-price">¥ 168.00</p>
+                            <div class="btn banner-btn">
+                                <a href="#">
+                                    <i class="fa fa-shopping-cart"></i> 立即查看
+                                </a>
+                            </div>
+                        </div>
+                        <div class="clear"></div>
+                    </div>
+                </article>
+
+                <article style="position: relative; width: 100%; opacity: 1;">
+                    <div class="banner-wrap">
+                        <div class="slider-left">
+                            <img src="../images/strawberry-cake-3411553_1920.jpg" alt="巧克力熔岩蛋糕"/>
+                        </div>
+                        <div class="slider-right">
+                            <h1>巧克力熔岩</h1>
+                            <h2>下午茶</h2>
+                            <p class="banner-price">¥ 88.00</p>
+                            <div class="btn banner-btn">
+                                <a href="#">
+                                    <i class="fa fa-shopping-cart"></i> 立即查看
+                                </a>
+                            </div>
+                        </div>
+                        <div class="clear"></div>
+                    </div>
+                </article>
+
+                <article style="position: relative; width: 100%; opacity: 1;">
+                    <div class="banner-wrap">
+                        <div class="slider-left">
+                            <img src="../images/plum-cake-984102_1920.jpg" alt="提拉米苏蛋糕"/>
+                        </div>
+                        <div class="slider-right">
+                            <h1>提拉米苏</h1>
+                            <h2>经典甜点</h2>
+                            <p class="banner-price">¥ 128.00</p>
+                            <div class="btn banner-btn">
+                                <a href="#">
+                                    <i class="fa fa-shopping-cart"></i> 立即查看
+                                </a>
+                            </div>
+                        </div>
+                        <div class="clear"></div>
+                    </div>
+                </article>
+
+                <article style="position: relative; width: 100%; opacity: 1;">
+                    <div class="banner-wrap">
+                        <div class="slider-left">
+                            <img src="../images/cake-1954054_1920.jpg" alt="芒果慕斯蛋糕"/>
+                        </div>
+                        <div class="slider-right">
+                            <h1>芒果慕斯</h1>
+                            <h2>季节限定</h2>
+                            <p class="banner-price">¥ 158.00</p>
+                            <div class="btn banner-btn">
+                                <a href="#">
+                                    <i class="fa fa-shopping-cart"></i> 立即查看
+                                </a>
+                            </div>
+                        </div>
+                        <div class="clear"></div>
+                    </div>
+                </article>
+
+                <article style="position: relative; width: 100%; opacity: 1;">
+                    <div class="banner-wrap">
+                        <div class="slider-left">
+                            <img src="../images/tart-66107_1920.jpg" alt="鲜果塔"/>
+                        </div>
+                        <div class="slider-right">
+                            <h1>鲜果塔</h1>
+                            <h2>法式甜点</h2>
+                            <p class="banner-price">¥ 68.00</p>
+                            <div class="btn banner-btn">
+                                <a href="#">
+                                    <i class="fa fa-shopping-cart"></i> 立即查看
+                                </a>
+                            </div>
+                        </div>
+                        <div class="clear"></div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    $(document).ready(function() {
+        $('.example1').wmuSlider({
+            animation: 'fade',
+            animationDuration: 800,
+            slideshow: true,
+            slideshowSpeed: 4000,
+            navigationControl: true,
+            paginationControl: true,
+            touch: false
+        });
+    });
+    </script>
+
+    <div class="footer-top">
+        <div class="wrap">
+            <div class="col_1_of_footer-top span_1_of_footer-top">
+                <ul class="f_list">
+                    <li><img src="../images/f_icon.png" alt=""/><span class="delivery"><span class="orange">免费配送</span><br>市内满99元免费配送</span></li>
+                </ul>
+            </div>
+            <div class="col_1_of_footer-top span_1_of_footer-top">
+                <ul class="f_list">
+                    <li><img src="../images/f_icon1.png" alt=""/><span class="delivery"><span class="orange">品质保证</span><br>100%新鲜原料制作</span></li>
+                </ul>
+            </div>
+            <div class="col_1_of_footer-top span_1_of_footer-top">
+                <ul class="f_list">
+                    <li><img src="../images/f_icon2.png" alt=""/><span class="delivery"><span class="orange">贴心服务</span><br>7x12小时在线客服</span></li>
+                </ul>
+            </div>
+            <div class="clear"></div>
+        </div>
+    </div>
+
+    <div class="copy">
+        <p>Copyright &copy; 2024 Cake Shop. All rights reserved.</p>
+    </div>
+
+    <a href="#" id="toTop" style="display: block;"><span id="toTopHover" style="opacity: 1;"></span></a>
+    <script type="text/javascript">
+        $(document).ready(function() {
+            $().UItoTop({ easingType: 'easeOutQuart' });
+            $(".megamenu").megamenu();
+        });
+    </script>
 </body>
 </html>
