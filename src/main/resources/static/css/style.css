@@ -336,6 +336,32 @@ body{
 	color: #fffef6;
 	background: #3a3a3a;
 }
+/*-- Banner Custom Styles --*/
+.banner-price {
+	color: #AA1F24 !important;
+	font-size: 1.8em !important;
+	font-weight: bold;
+	margin: 10px 0;
+}
+.banner-btn a {
+	background: #AA1F24;
+	color: #fff !important;
+	border-color: #AA1F24;
+	font-weight: bold;
+	transition: all 0.3s ease;
+}
+.banner-btn a:hover {
+	background: #8B1A1A;
+	border-color: #8B1A1A;
+	color: #fff !important;
+}
+.banner-btn a i {
+	margin-right: 8px;
+}
+.slider-left img {
+	max-height: 450px;
+	object-fit: contain;
+}
 /*--content--*/
 .span_1_of_c1{
 	width: 26.2%;
