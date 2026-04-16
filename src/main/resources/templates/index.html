@@ -32,43 +32,36 @@
 	   <div th:replace="front/common/category::html" ></div>
        <!--首页轮播图-->
        <div class="index-banner" id="productList" th:fragment="productList">
-       	  <div class="wmuSlider example1">
+       	  <div class="wmuSlider example1" style="height: 580px;">
 			  <div class="wmuSliderWrapper" >
 				  <article  th:each="banner : ${bannerList}" style="position: relative; width: 100%; opacity: 1;">
 				   	<div class="banner-wrap">
 					   	<div class="slider-left">
-							<img th:src="@{~/images/}+${banner.img}+'.jpg'" th:alt="${banner.name}" 
-								 th:onerror="this.src='@{~/images/cake3.jpg}'"/>
+							<img th:src="@{'../images/'+${banner.img}+'.jpg'}" alt=""/>
 						</div>
 						 <div class="slider-right">
                              <h1 th:text="${banner.name}">Classic</h1>
                              <h2 th:text="${banner.category}">White</h2>
-                             <p class="banner-price" th:text="'¥ ' + ${banner.price}">¥ 99.00</p>
-                             <div class="btn banner-btn">
-                             	<a th:href="@{'/cake/single/'+${banner.id}}">
-                             		<i class="fa fa-shopping-cart"></i> 立即查看
-                             	</a>
-                             </div>
+                             <div class="btn" ><a th:href="@{'/cake/single/'+${banner.id}}">马上购买</a></div>
 						 </div>
 						 <div class="clear"></div>
 					 </div>
 					</article>
 				</div>
+                <a class="wmuSliderPrev">Previous</a><a class="wmuSliderNext">Next</a>
+                <ul class="wmuSliderPagination">
+                	<li><a href="#">0</a></li>
+                	<li><a href="#">1</a></li>
+                	<li><a href="#">2</a></li>
+                	<li><a href="#">3</a></li>
+                	<li><a href="#">4</a></li>
+                  </ul>
+
+				<script>
+					 $('.example1').wmuSlider();
+				</script>
              </div>
 	   </div>
-	   <script th:inline="javascript">
-	   $(document).ready(function() {
-		   $('.example1').wmuSlider({
-			   animation: 'fade',
-			   animationDuration: 800,
-			   slideshow: true,
-			   slideshowSpeed: 5000,
-			   navigationControl: true,
-			   paginationControl: true,
-			   touch: false
-		   });
-	   });
-	   </script>
 	   <div th:replace="front/common/footer::html" ></div>
         <a href="#" id="toTop" style="display: block;"><span id="toTopHover" style="opacity: 1;"></span></a>
 
