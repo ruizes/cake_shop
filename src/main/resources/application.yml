@@ -65,3 +65,8 @@ swagger:
     description:
     contact:
         name:
+
+# 阿里通义千问配置
+dashscope:
+  api-key: your-api-key-here
+  model: qwen-turbo

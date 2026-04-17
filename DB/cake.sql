@@ -37,7 +37,9 @@ create table cake_order
   create_user varchar(100) null comment '创建订单人名称',
   create_time datetime     null comment '创建订单时间',
   update_user    varchar(100) null,
-  updateTime     datetime     null
+  updateTime     datetime     null,
+  card_message varchar(500) null comment '卡片祝福语',
+  card_prompt varchar(200) null comment '用户输入的祝福语提示词'
 ) comment '订单表';
 
 

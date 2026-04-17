@@ -77,8 +77,27 @@
                 </div>
             </div>
             <div class="mens-toolbar" style="width: 80%;border: none;" th:if="${cartList.size()} ne 0">
-                <!--<button class="grey" style="width:130px;float: right;background-color: #B08F68;border-bottom: 1px solid #746862;">结算</button>-->
-                <a class="btn_sum" id="purchaseAll" href="/order/purchaseAll">结算</a>
+                <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #DDDDDD; border-radius: 5px;">
+                    <h4 style="margin-bottom: 10px; color: #758552;">卡片祝福语（可选）</h4>
+                    <div style="margin-bottom: 10px;">
+                        <label style="display: block; margin-bottom: 5px; font-size: 14px;">输入场景，AI自动生成祝福语（例如：送给妈妈的生日蛋糕）</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="cardPrompt" placeholder="例如：送给妈妈的生日蛋糕" 
+                                   style="flex: 1; padding: 8px; border: 1px solid #DDDDDD; border-radius: 3px; font-size: 14px;">
+                            <button type="button" id="generateMessage" 
+                                    style="padding: 8px 20px; background-color: #758552; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 14px;">
+                                AI生成祝福语
+                            </button>
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <label style="display: block; margin-bottom: 5px; font-size: 14px;">生成的祝福语（可手动修改）</label>
+                        <textarea id="cardMessage" rows="3" placeholder="点击上方按钮AI生成祝福语，或手动输入..."
+                                  style="width: 100%; padding: 8px; border: 1px solid #DDDDDD; border-radius: 3px; font-size: 14px; resize: vertical;"></textarea>
+                    </div>
+                    <div id="messageStatus" style="margin-top: 8px; font-size: 12px; color: #999;"></div>
+                </div>
+                <a class="btn_sum" id="purchaseAll" href="javascript:void(0);" onclick="purchaseAll()">结算</a>
                 <span style="display: inline-block; float:right; padding: 0 10px 0 15px;font-size: 24px;color: #758552;margin-top: 4px;"
                       th:text="|￥${#numbers.formatDecimal(allPrice, 0, 2)}|">24</span>
                 <span style="float:right;font-size: 14px;color: #758552;margin-top: 14px;">总价:</span>
@@ -111,6 +130,65 @@
 
     function removeOne(cakeId) {
         $('#cartDetailList').load('/cart/removeOne', {cakeId: cakeId});
+    }
+
+    $(function() {
+        $('#generateMessage').click(function() {
+            var prompt = $('#cardPrompt').val().trim();
+            if (!prompt) {
+                $('#messageStatus').text('请输入场景描述，例如：送给妈妈的生日蛋糕').css('color', '#f44336');
+                return;
+            }
+
+            var $btn = $(this);
+            var originalText = $btn.text();
+            $btn.text('生成中...').prop('disabled', true);
+            $('#messageStatus').text('AI正在生成祝福语，请稍候...').css('color', '#2196F3');
+
+            $.ajax({
+                url: '/order/generate-card-message',
+                type: 'POST',
+                data: { prompt: prompt },
+                success: function(result) {
+                    if (result && result.code === 200) {
+                        $('#cardMessage').val(result.data);
+                        $('#messageStatus').text('祝福语生成成功！您可以根据需要修改').css('color', '#4CAF50');
+                    } else {
+                        $('#messageStatus').text('生成失败：' + (result ? result.msg : '未知错误')).css('color', '#f44336');
+                    }
+                },
+                error: function() {
+                    $('#messageStatus').text('网络错误，请稍后重试').css('color', '#f44336');
+                },
+                complete: function() {
+                    $btn.text(originalText).prop('disabled', false);
+                }
+            });
+        });
+    });
+
+    function purchaseAll() {
+        var cardMessage = $('#cardMessage').val().trim();
+        var cardPrompt = $('#cardPrompt').val().trim();
+
+        $.ajax({
+            url: '/order/purchaseAll',
+            type: 'POST',
+            data: { 
+                cardMessage: cardMessage,
+                cardPrompt: cardPrompt
+            },
+            success: function(result) {
+                if (result && result.code === 200) {
+                    window.location.href = '/order/OrderDetail';
+                } else {
+                    alert('下单失败：' + (result ? result.msg : '未知错误'));
+                }
+            },
+            error: function() {
+                alert('网络错误，请稍后重试');
+            }
+        });
     }
 </script>
 </html>
