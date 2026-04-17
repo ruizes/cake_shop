@@ -78,3 +78,36 @@ create table cart_detail
   create_date datetime        null,
   update_date datetime        null
 ) comment '购物车详情表';
+
+create table seckill_cake
+(
+  id              varchar(64)     not null primary key,
+  cake_id         varchar(64)     null comment '关联的蛋糕商品ID',
+  cake_name       varchar(100)    null comment '蛋糕名称',
+  cake_img        varchar(200)    null comment '蛋糕图片',
+  seckill_price   double(10,2)    default '0.01' null comment '秒杀价格(1分钱)',
+  original_price  double(10,2)    default '0.00' null comment '原价',
+  stock_count     int             default '0' null comment '秒杀库存数量',
+  start_time      datetime        null comment '秒杀开始时间',
+  end_time        datetime        null comment '秒杀结束时间',
+  status          varchar(20)     default 'INACTIVE' null comment '状态:ACTIVE活动中,INACTIVE未激活,ENDED已结束'
+) comment '秒杀商品表';
+
+create table seckill_order
+(
+  id               varchar(64)     not null primary key,
+  seckill_cake_id  varchar(64)     null comment '秒杀商品ID',
+  user_id          varchar(64)     null comment '用户ID',
+  user_name        varchar(100)    null comment '用户名',
+  cake_id          varchar(64)     null comment '蛋糕商品ID',
+  cake_name        varchar(100)    null comment '蛋糕名称',
+  price            double(10,2)    default '0.01' null comment '成交价格',
+  quantity         int             default '1' null comment '购买数量',
+  address          varchar(200)    null comment '收货地址',
+  status           varchar(50)     default 'TO_BE_PAID' null comment '订单状态:TO_BE_PAID待付款,PAID已付款,CANCELED已取消',
+  create_time      datetime        null comment '创建时间',
+  pay_time         datetime        null comment '支付时间'
+) comment '秒杀订单表';
+
+create unique index uk_seckill_user on seckill_order(seckill_cake_id, user_id);
+
