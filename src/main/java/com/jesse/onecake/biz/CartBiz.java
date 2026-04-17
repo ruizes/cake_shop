@@ -93,6 +93,7 @@ public class CartBiz extends BaseBiz<CartMapper,Cart> {
     }
 
     public String getCartDetail(Model model,boolean isAjax) {
+        User user = userMapper.findByName(UserUtils.getUserName());
         List<CartDTO> cartDTOList = new ArrayList<>();
         List<CartDetail> cartDetails = this.cartDetailMapper.selectCartDetailByUserName(UserUtils.getUserName());
         Double allPrice = 0.00;
@@ -108,6 +109,7 @@ public class CartBiz extends BaseBiz<CartMapper,Cart> {
         }
         model.addAttribute("cartList",cartDTOList);
         model.addAttribute("allPrice",allPrice);
+        model.addAttribute("currentUser",user);
         if(isAjax){
             return "checkout::cartDetailList";
         } else {
