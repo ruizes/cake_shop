@@ -42,4 +42,10 @@ public class CakeOrder extends IdEntity implements Serializable {
     @Column(name = "update_time")
     private Date updateTime;
 
+    @Column(name = "card_message")
+    private String cardMessage;
+
+    @Column(name = "card_prompt")
+    private String cardPrompt;
+
 }
