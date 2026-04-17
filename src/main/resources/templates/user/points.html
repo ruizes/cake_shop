@@ -1,0 +1,132 @@
+<!DOCTYPE HTML>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>积分中心</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <link th:href="@{~/css/style.css}" rel="stylesheet" type="text/css" media="all"/>
+    <link th:href="@{~/css/form.css}" rel="stylesheet" type="text/css" media="all"/>
+    <link th:href='@{http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800}' rel='stylesheet'
+          type='text/css'>
+    <script type="text/javascript" th:src="@{~/js/jquery.min.js}"></script>
+    <link th:href="@{~/css/megamenu.css}" rel="stylesheet" type="text/css" media="all"/>
+    <script type="text/javascript" th:src="@{~/js/megamenu.js}"></script>
+    <script>$(document).ready(function () {
+        $(".megamenu").megamenu();
+    });</script>
+
+</head>
+<body>
+<div th:replace="front/common/header::html"></div>
+<div th:replace="front/common/category::html" ></div>
+<div class="wrap bd">
+
+    <div class="member clearfix">
+        <div class="member-l">
+            <div class="userimg-l">
+                <a href="/user/">
+                    <embed th:src="@{~/images/avatar-male.svg}" type="image/svg+xml" />
+                </a>
+            </div>
+            <ul class="membernav">
+                <li><a href="/user/">我的订单</a></li>
+                <li><a href="/user/order">全部订单</a></li>
+                <li class="current"><a href="/user/points">积分中心</a></li>
+                <li><a href="/user/info">个人资料</a></li>
+                <li><a href="/user/changePass">修改密码</a></li>
+            </ul>
+        </div>
+        <div class="member-r" style="font-size:0.8125em;">
+            <div th:if="${errorMsg != null}" style="color: #f92a5f; padding: 10px; background-color: #f8f8f8; margin-bottom: 10px;">
+                <span th:text="${errorMsg}">错误信息</span>
+            </div>
+            <div th:if="${successMsg != null}" style="color: #2e8b57; padding: 10px; background-color: #f0fff0; margin-bottom: 10px;">
+                <span th:text="${successMsg}">成功信息</span>
+            </div>
+
+            <div class="dtitle">我的积分</div>
+            <div class="boxpd">
+                <div style="font-size: 24px; color: #f92a5f; text-align: center; padding: 20px;">
+                    当前积分：<span style="font-size: 36px; font-weight: bold;" th:text="${currentUser.points}">0</span>
+                </div>
+                <div style="text-align: center; color: #666; font-size: 12px;">
+                    购物可获得积分，积分可以兑换美味蛋糕！<br/>
+                    消费金额的10%将作为积分累计
+                </div>
+            </div>
+
+            <div class="dtitle">可兑换蛋糕</div>
+            <div class="boxpd" th:if="${exchangeCakes == null || exchangeCakes.size() == 0}">
+                <div class="noorder">暂无可兑换的蛋糕，请稍后再来。</div>
+            </div>
+            <div th:if="${exchangeCakes != null && exchangeCakes.size() > 0}" style="padding: 15px;">
+                <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+                    <div th:each="cake : ${exchangeCakes}" style="width: 200px; border: 1px solid #ddd; padding: 10px; text-align: center;">
+                        <img th:if="${cake.img != null}" th:src="@{${cake.img}}" style="width: 100%; height: 150px; object-fit: cover; margin-bottom: 10px;"/>
+                        <img th:if="${cake.img == null}" th:src="@{~/images/pic.jpg}" style="width: 100%; height: 150px; object-fit: cover; margin-bottom: 10px;"/>
+                        <div style="font-weight: bold; margin-bottom: 5px;" th:text="${cake.name}">蛋糕名称</div>
+                        <div style="color: #f92a5f; margin-bottom: 5px;">
+                            价格：￥<span th:text="${cake.price}">100</span>
+                        </div>
+                        <div style="color: #2e8b57; margin-bottom: 10px;">
+                            所需积分：<span th:text="${cake.pointsExchange}">100</span>
+                        </div>
+                        <a th:if="${currentUser.points >= cake.pointsExchange}"
+                           th:href="@{'/user/points/exchange/'+${cake.id}}"
+                           style="display: inline-block; padding: 5px 15px; background-color: #f92a5f; color: white; text-decoration: none; border-radius: 3px;">
+                            立即兑换
+                        </a>
+                        <span th:if="${currentUser.points < cake.pointsExchange}"
+                              style="display: inline-block; padding: 5px 15px; background-color: #ccc; color: #666; border-radius: 3px; cursor: not-allowed;">
+                            积分不足
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dtitle">积分流水</div>
+            <div class="boxpd" th:if="${pointsRecords == null || pointsRecords.size() == 0}">
+                <div class="noorder">暂无积分流水记录。</div>
+            </div>
+            <div th:if="${pointsRecords != null && pointsRecords.size() > 0}">
+                <div class="card-cart">
+                    <div>
+                        <div class="mens-toolbar" style="padding: 0px;">
+                            <div class="cart">
+                                <div>
+                                    <table>
+                                        <tr style="font-size: 14px;border-bottom: 1px solid #DDDDDD;">
+                                            <th style="width: 20%;text-align: center">时间</th>
+                                            <th style="width: 20%;text-align: center">类型</th>
+                                            <th style="width: 15%;text-align: center">积分</th>
+                                            <th style="width: 45%;text-align: center">说明</th>
+                                        </tr>
+                                        <tr style="font-size: 14px;border-bottom: 1px solid #DDDDDD;"
+                                            th:each="record : ${pointsRecords}">
+                                            <td style="width: 20%;" th:text="${#dates.format(record.createTime, 'yyyy-MM-dd HH:mm:ss')}">时间</td>
+                                            <td style="width: 20%;" th:switch="${record.type}">
+                                                <p th:case="'EARN'" style="color: #2e8b57;">获得</p>
+                                                <p th:case="'CONSUME'" style="color: #f92a5f;">消费</p>
+                                            </td>
+                                            <td style="width: 15%;" th:switch="${record.type}">
+                                                <p th:case="'EARN'" style="color: #2e8b57;">+<span th:text="${record.points}">10</span></p>
+                                                <p th:case="'CONSUME'" style="color: #f92a5f;"><span th:text="${record.points}">-10</span></p>
+                                            </td>
+                                            <td style="width: 45%;" th:text="${record.description}">说明</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+<div th:replace="front/common/footer::html"></div>
+
+</body>
+</html>
