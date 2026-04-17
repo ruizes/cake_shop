@@ -1,0 +1,351 @@
+<!DOCTYPE HTML>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>智能客服</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link th:href="@{~/css/style.css}" rel="stylesheet" type="text/css" media="all" />
+<link rel="stylesheet" th:href="@{https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.css}">
+<script type="text/javascript" th:src="@{~/js/jquery.min.js}"></script>
+<style>
+.chat-container {
+    max-width: 800px;
+    margin: 40px auto;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.chat-header {
+    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+    color: #fff;
+    padding: 20px;
+    text-align: center;
+}
+
+.chat-header h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.chat-header p {
+    margin: 5px 0 0 0;
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.chat-messages {
+    height: 450px;
+    overflow-y: auto;
+    padding: 20px;
+    background: #f9f9f9;
+}
+
+.message {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+}
+
+.message.user {
+    flex-direction: row-reverse;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.avatar.bot {
+    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+    margin-right: 10px;
+}
+
+.avatar.user {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    margin-left: 10px;
+}
+
+.message-content {
+    max-width: 70%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+.message-content.bot {
+    background: #fff;
+    color: #333;
+    border-bottom-left-radius: 5px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.message-content.user {
+    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+    color: #fff;
+    border-bottom-right-radius: 5px;
+}
+
+.chat-input-container {
+    padding: 20px;
+    background: #fff;
+    border-top: 1px solid #eee;
+}
+
+.chat-input-wrapper {
+    display: flex;
+    gap: 10px;
+}
+
+#chat-input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 2px solid #eee;
+    border-radius: 25px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+#chat-input:focus {
+    border-color: #ff9a9e;
+}
+
+#send-btn {
+    padding: 12px 30px;
+    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+#send-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(255,154,158,0.4);
+}
+
+#send-btn:active {
+    transform: translateY(0);
+}
+
+#send-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.quick-questions {
+    padding: 15px 20px;
+    background: #fff;
+    border-top: 1px solid #eee;
+}
+
+.quick-questions p {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    color: #888;
+}
+
+.quick-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.quick-btn {
+    padding: 8px 16px;
+    background: #f5f5f5;
+    border: 1px solid #eee;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #666;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.quick-btn:hover {
+    background: #ff9a9e;
+    color: #fff;
+    border-color: #ff9a9e;
+}
+
+.typing-indicator {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+}
+
+.typing-indicator span {
+    height: 8px;
+    width: 8px;
+    float: left;
+    margin: 0 1px;
+    background-color: #ff9a9e;
+    display: block;
+    border-radius: 50%;
+    opacity: 0.4;
+    animation: typing 1s infinite;
+}
+
+.typing-indicator span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.typing-indicator span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typing {
+    0% { opacity: 0.4; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-5px); }
+    100% { opacity: 0.4; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+   <div th:replace="front/common/header::html" ></div>
+   <div th:replace="front/common/category::html" ></div>
+
+<div class="chat-container">
+    <div class="chat-header">
+        <h2><i class="fa fa-comment-o"></i> 蛋糕店智能客服</h2>
+        <p>您好！我是小蛋糕，很高兴为您服务~</p>
+    </div>
+    
+    <div class="chat-messages" id="chat-messages">
+        <div class="message bot">
+            <div class="avatar bot">
+                <i class="fa fa-coffee"></i>
+            </div>
+            <div class="message-content bot">
+                您好！欢迎光临蛋糕店！<br>
+                我可以帮您解答关于蛋糕种类、价格、配送、预订等问题哦~
+            </div>
+        </div>
+    </div>
+
+    <div class="quick-questions">
+        <p>常见问题：</p>
+        <div class="quick-buttons">
+            <button class="quick-btn" onclick="sendQuickMessage('你们有什么蛋糕？')">你们有什么蛋糕？</button>
+            <button class="quick-btn" onclick="sendQuickMessage('价格是多少？')">价格是多少？</button>
+            <button class="quick-btn" onclick="sendQuickMessage('可以配送吗？')">可以配送吗？</button>
+            <button class="quick-btn" onclick="sendQuickMessage('需要提前预订吗？')">需要提前预订吗？</button>
+            <button class="quick-btn" onclick="sendQuickMessage('怎么联系你们？')">怎么联系你们？</button>
+        </div>
+    </div>
+    
+    <div class="chat-input-container">
+        <div class="chat-input-wrapper">
+            <input type="text" id="chat-input" placeholder="请输入您的问题..." onkeypress="handleKeyPress(event)">
+            <button id="send-btn" onclick="sendMessage()">发送</button>
+        </div>
+    </div>
+</div>
+
+<div th:replace="front/common/footer::html" ></div>
+<a href="#" id="toTop" style="display: block;"><span id="toTopHover" style="opacity: 1;"></span></a>
+
+<script type="text/javascript">
+function sendQuickMessage(message) {
+    $('#chat-input').val(message);
+    sendMessage();
+}
+
+function handleKeyPress(event) {
+    if (event.keyCode === 13) {
+        sendMessage();
+    }
+}
+
+function sendMessage() {
+    var message = $('#chat-input').val().trim();
+    if (message === '') {
+        return;
+    }
+    
+    $('#chat-input').val('');
+    var sendBtn = $('#send-btn');
+    sendBtn.prop('disabled', true);
+    sendBtn.html('发送中...');
+    
+    addMessage(message, 'user');
+    
+    addTypingIndicator();
+    
+    $.post('/chat/send', {message: message}, function(response) {
+        removeTypingIndicator();
+        if (response.code === 200) {
+            addMessage(response.data, 'bot');
+        } else {
+            addMessage('抱歉，客服暂时无法回答您的问题，请稍后再试。', 'bot');
+        }
+        sendBtn.prop('disabled', false);
+        sendBtn.html('发送');
+    }).fail(function() {
+        removeTypingIndicator();
+        addMessage('网络错误，请稍后再试。', 'bot');
+        sendBtn.prop('disabled', false);
+        sendBtn.html('发送');
+    });
+}
+
+function addMessage(content, type) {
+    var messageHtml = '';
+    if (type === 'user') {
+        messageHtml = '<div class="message user">' +
+            '<div class="avatar user"><i class="fa fa-user"></i></div>' +
+            '<div class="message-content user">' + escapeHtml(content) + '</div>' +
+            '</div>';
+    } else {
+        messageHtml = '<div class="message bot">' +
+            '<div class="avatar bot"><i class="fa fa-coffee"></i></div>' +
+            '<div class="message-content bot">' + content.replace(/\n/g, '<br>') + '</div>' +
+            '</div>';
+    }
+    
+    $('#chat-messages').append(messageHtml);
+    scrollToBottom();
+}
+
+function addTypingIndicator() {
+    var typingHtml = '<div class="message bot" id="typing-indicator">' +
+        '<div class="avatar bot"><i class="fa fa-coffee"></i></div>' +
+        '<div class="message-content bot typing-indicator">' +
+        '<span></span><span></span><span></span>' +
+        '</div></div>';
+    $('#chat-messages').append(typingHtml);
+    scrollToBottom();
+}
+
+function removeTypingIndicator() {
+    $('#typing-indicator').remove();
+}
+
+function scrollToBottom() {
+    var chatMessages = $('#chat-messages');
+    chatMessages.scrollTop(chatMessages[0].scrollHeight);
+}
+
+function escapeHtml(text) {
+    var div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+</script>
+</body>
+</html>
