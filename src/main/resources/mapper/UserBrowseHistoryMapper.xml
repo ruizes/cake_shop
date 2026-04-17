@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jesse.onecake.mapper.UserBrowseHistoryMapper">
+  <resultMap id="BaseResultMap" type="com.jesse.onecake.entity.UserBrowseHistory">
+    <id column="id" jdbcType="VARCHAR" property="id" />
+    <result column="user_id" jdbcType="VARCHAR" property="userId" />
+    <result column="cake_id" jdbcType="VARCHAR" property="cakeId" />
+    <result column="category" jdbcType="VARCHAR" property="category" />
+    <result column="browse_time" jdbcType="TIMESTAMP" property="browseTime" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+  </resultMap>
+</mapper>
