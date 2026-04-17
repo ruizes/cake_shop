@@ -23,6 +23,15 @@ public class OrderDetail extends IdEntity implements Serializable {
     @Column(name = "price")
     private Double price;
 
+    @Column(name = "original_price")
+    private Double originalPrice;
+
+    @Column(name = "discount_price")
+    private Double discountPrice;
+
+    @Column(name = "is_opportunity")
+    private String isOpportunity;
+
     @Column(name = "address")
     private String address;
 

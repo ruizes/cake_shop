@@ -55,7 +55,13 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
             orderDetail.setCakeId(cartDetail.getCakeId());
             orderDetail.setQuantity(cartDetail.getQuantity());
             Cake cake = cakeMapper.selectByPrimaryKey(cartDetail.getCakeId());
-            orderDetail.setPrice(cake.getPrice());
+            
+            Double currentPrice = cake.getCurrentPrice();
+            orderDetail.setPrice(currentPrice);
+            orderDetail.setOriginalPrice(cake.getPrice());
+            orderDetail.setDiscountPrice(cake.getDiscountPrice());
+            orderDetail.setIsOpportunity(cake.getIsOpportunity());
+            
             orderDetail.setAddress(user.getAddress());
             orderDetail.setId(idService.genId());
             orderDetail.setCreateDate(new Date());
