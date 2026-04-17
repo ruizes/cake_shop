@@ -31,6 +31,7 @@ create table cake_order
   user_id     varchar(64)  null comment '创建订单用户ID',
   status      varchar(100) null comment '订单状态 0:待确认,1:已确认,2:取消',
   receive_status      varchar(100) null comment '送达状态 NOT_RECEIVED:待收货,DELIVERING:送货中,RECEIVED:已收货',
+  delivery_type varchar(20) default 'TOGETHER' null comment '配送类型 TOGETHER:一起送,SEPARATE:分开送',
   delivery_id    varchar(64)  null comment '确认人id',
   delivery_user  varchar(100) null comment '确认人名称',
   delivery_time  datetime     null comment '确认时间',
@@ -48,7 +49,11 @@ CREATE TABLE `order_detail` (
   `cake_id` varchar(64) DEFAULT NULL COMMENT '关联cake表id',
   `quantity` int(10) DEFAULT NULL COMMENT '数量',
   `price` double(10,2) DEFAULT '0.00' COMMENT '总价',
-  `address` varchar(100) DEFAULT NULL COMMENT '地址',
+  `address` varchar(200) DEFAULT NULL COMMENT '收货地址',
+  `receiver` varchar(100) DEFAULT NULL COMMENT '收货人',
+  `receiver_phone` varchar(50) DEFAULT NULL COMMENT '收货人电话',
+  `delivery_status` varchar(50) DEFAULT 'NOT_RECEIVED' COMMENT '配送状态 NOT_RECEIVED:待发货,DELIVERING:配送中,RECEIVED:已收货',
+  `delivery_time` datetime DEFAULT NULL COMMENT '发货时间',
   `create_date` datetime DEFAULT NULL,
   `update_date` datetime DEFAULT NULL,
   PRIMARY KEY (`id`)
@@ -78,3 +83,11 @@ create table cart_detail
   create_date datetime        null,
   update_date datetime        null
 ) comment '购物车详情表';
+
+ALTER TABLE cake_order ADD COLUMN delivery_type varchar(20) DEFAULT 'TOGETHER' COMMENT '配送类型 TOGETHER:一起送,SEPARATE:分开送';
+
+ALTER TABLE order_detail ADD COLUMN receiver varchar(100) DEFAULT NULL COMMENT '收货人';
+ALTER TABLE order_detail ADD COLUMN receiver_phone varchar(50) DEFAULT NULL COMMENT '收货人电话';
+ALTER TABLE order_detail ADD COLUMN delivery_status varchar(50) DEFAULT 'NOT_RECEIVED' COMMENT '配送状态 NOT_RECEIVED:待发货,DELIVERING:配送中,RECEIVED:已收货';
+ALTER TABLE order_detail ADD COLUMN delivery_time datetime DEFAULT NULL COMMENT '发货时间';
+ALTER TABLE order_detail MODIFY COLUMN address varchar(200) DEFAULT NULL COMMENT '收货地址';

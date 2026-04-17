@@ -29,6 +29,8 @@ public class CakeOrder extends IdEntity implements Serializable {
     @Column(name = "delivery_time")
     private Date deliveryTime;
 
+    @Column(name = "delivery_type")
+    private String deliveryType;
 
     @Column(name = "create_user")
     private String createUser;
