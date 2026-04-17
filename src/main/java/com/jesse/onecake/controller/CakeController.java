@@ -32,6 +32,8 @@ import java.util.List;
 public class CakeController extends BaseController<CakeBiz,Cake> {
 
     @Autowired private CartBiz cartBiz;
+    @Autowired private BrowseHistoryBiz browseHistoryBiz;
+    @Autowired private RecommendationBiz recommendationBiz;
 
     @RequestMapping("/home")
     public String home(Model model){
@@ -68,6 +70,12 @@ public class CakeController extends BaseController<CakeBiz,Cake> {
         Cake cake = this.biz.selectById(id);
         mav.addObject("cake",cake);
         mav.setViewName("single");
+        
+        browseHistoryBiz.recordBrowse(cake);
+        
+        List<Cake> recommendations = recommendationBiz.getPersonalizedRecommendations(6);
+        mav.addObject("recommendations", recommendations);
+        
         return mav;
     }
 
@@ -78,6 +86,10 @@ public class CakeController extends BaseController<CakeBiz,Cake> {
         criteria.andEqualTo("banner",CakeEnum.ON_BANNER.getValue());
         criteria.andEqualTo("status",CakeEnum.NORMAL.getValue());
         model.addAttribute("bannerList", this.biz.selectByExample(example));
+        
+        List<Cake> recommendations = recommendationBiz.getPersonalizedRecommendations(6);
+        model.addAttribute("recommendations", recommendations);
+        
         return "index";
     }
 

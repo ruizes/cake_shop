@@ -16,6 +16,8 @@
     <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
     <result column="update_user" jdbcType="VARCHAR" property="updateUser" />
     <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    <result column="card_message" jdbcType="VARCHAR" property="cardMessage" />
+    <result column="card_prompt" jdbcType="VARCHAR" property="cardPrompt" />
   </resultMap>
 
   <select id="selectCakeOrderByUserIdAndStatus" parameterType="String" resultMap="BaseResultMap">

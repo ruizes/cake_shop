@@ -37,7 +37,9 @@ create table cake_order
   create_user varchar(100) null comment '创建订单人名称',
   create_time datetime     null comment '创建订单时间',
   update_user    varchar(100) null,
-  updateTime     datetime     null
+  updateTime     datetime     null,
+  card_message varchar(500) null comment '卡片祝福语',
+  card_prompt varchar(200) null comment '用户输入的祝福语提示词'
 ) comment '订单表';
 
 
@@ -78,3 +80,15 @@ create table cart_detail
   create_date datetime        null,
   update_date datetime        null
 ) comment '购物车详情表';
+
+create table user_browse_history
+(
+  id          varchar(64)  not null primary key,
+  user_id     varchar(64)  null comment '用户ID',
+  cake_id     varchar(64)  null comment '浏览的蛋糕ID',
+  category    varchar(50)  null comment '蛋糕分类',
+  browse_time datetime     null comment '浏览时间',
+  create_time datetime     null comment '创建时间',
+  index idx_user_id (user_id),
+  index idx_user_category (user_id, category)
+) comment '用户浏览历史记录表';

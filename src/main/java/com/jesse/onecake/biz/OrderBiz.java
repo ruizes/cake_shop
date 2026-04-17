@@ -34,6 +34,11 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
 
     @Transactional
     public String purchaseAll(Model model) {
+        return purchaseAll(model, null, null);
+    }
+
+    @Transactional
+    public String purchaseAll(Model model, String cardMessage, String cardPrompt) {
         User user = userMapper.findByName(UserUtils.getUserName());
         Cart cart = cartMapper.findCartByUserId(user.getId().toString());
         if (cart == null) {
@@ -48,6 +53,12 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
         order.setCreateTime(new Date());
         order.setCreateUser(user.getUsername());
         order.setId(idService.genId());
+        if (cardMessage != null && !cardMessage.trim().isEmpty()) {
+            order.setCardMessage(cardMessage.trim());
+        }
+        if (cardPrompt != null && !cardPrompt.trim().isEmpty()) {
+            order.setCardPrompt(cardPrompt.trim());
+        }
         List<CartDetail> cartDetails = this.cartDetailMapper.selectCartDetailByUserName(UserUtils.getUserName());
         cartDetails.forEach(cartDetail -> {
             OrderDetail orderDetail = new OrderDetail();
