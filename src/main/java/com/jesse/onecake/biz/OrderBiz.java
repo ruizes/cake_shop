@@ -1,5 +1,6 @@
 package com.jesse.onecake.biz;
 
+import com.jesse.onecake.enums.DeliveryTypeEnum;
 import com.jesse.onecake.enums.OrderStatusEnum;
 import com.jesse.onecake.biz.base.BaseBiz;
 import com.jesse.onecake.common.config.security.UserUtils;
@@ -10,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
+import org.springframework.util.StringUtils;
 import tk.mybatis.mapper.entity.Example;
 
 import java.util.ArrayList;
@@ -31,9 +33,12 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
     private CakeMapper cakeMapper;
     @Autowired
     private OrderDetailMapper orderDetailMapper;
+    @Autowired
+    private DiyCakeBiz diyCakeBiz;
 
     @Transactional
-    public String purchaseAll(Model model) {
+    public String purchaseAll(Model model, String deliveryType, String deliveryAddress, 
+                              String receiverName, String receiverPhone, String deliveryNote) {
         User user = userMapper.findByName(UserUtils.getUserName());
         Cart cart = cartMapper.findCartByUserId(user.getId().toString());
         if (cart == null) {
@@ -48,17 +53,65 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
         order.setCreateTime(new Date());
         order.setCreateUser(user.getUsername());
         order.setId(idService.genId());
+        
+        if (!StringUtils.isEmpty(deliveryType)) {
+            order.setDeliveryType(deliveryType);
+        } else {
+            order.setDeliveryType(DeliveryTypeEnum.DELIVERY.getValue());
+        }
+        
+        if (DeliveryTypeEnum.DELIVERY.getValue().equals(order.getDeliveryType())) {
+            order.setDeliveryFee(calculateDeliveryFee(user.getAddress(), deliveryAddress));
+        } else {
+            order.setDeliveryFee(0.0);
+        }
+        
+        if (!StringUtils.isEmpty(deliveryAddress)) {
+            order.setDeliveryAddress(deliveryAddress);
+        } else {
+            order.setDeliveryAddress(user.getAddress());
+        }
+        
+        if (!StringUtils.isEmpty(receiverName)) {
+            order.setReceiverName(receiverName);
+        } else {
+            order.setReceiverName(user.getName());
+        }
+        
+        if (!StringUtils.isEmpty(receiverPhone)) {
+            order.setReceiverPhone(receiverPhone);
+        } else {
+            order.setReceiverPhone(user.getPhone());
+        }
+        
+        order.setDeliveryNote(deliveryNote);
+
         List<CartDetail> cartDetails = this.cartDetailMapper.selectCartDetailByUserName(UserUtils.getUserName());
         cartDetails.forEach(cartDetail -> {
             OrderDetail orderDetail = new OrderDetail();
             orderDetail.setOrderId(order.getId().toString());
-            orderDetail.setCakeId(cartDetail.getCakeId());
             orderDetail.setQuantity(cartDetail.getQuantity());
-            Cake cake = cakeMapper.selectByPrimaryKey(cartDetail.getCakeId());
-            orderDetail.setPrice(cake.getPrice());
-            orderDetail.setAddress(user.getAddress());
+            orderDetail.setAddress(order.getDeliveryAddress());
             orderDetail.setId(idService.genId());
             orderDetail.setCreateDate(new Date());
+            
+            if (cartDetail.getIsDiy() != null && cartDetail.getIsDiy()) {
+                DiyCake diyCake = diyCakeBiz.getDiyCakeWithDetails(cartDetail.getDiyCakeId());
+                if (diyCake != null) {
+                    orderDetail.setDiyCakeId(cartDetail.getDiyCakeId());
+                    orderDetail.setIsDiy(true);
+                    orderDetail.setPrice(diyCake.getTotalPrice());
+                    orderDetail.setDiyCakeDetail(diyCakeBiz.getDiyCakeJson(diyCake));
+                }
+            } else {
+                orderDetail.setCakeId(cartDetail.getCakeId());
+                orderDetail.setIsDiy(false);
+                Cake cake = cakeMapper.selectByPrimaryKey(cartDetail.getCakeId());
+                if (cake != null) {
+                    orderDetail.setPrice(cake.getPrice());
+                }
+            }
+            
             try {
                 this.orderDetailMapper.insertSelective(orderDetail);
             } catch (RuntimeException e) {
@@ -70,7 +123,6 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
         } catch (RuntimeException e) {
             throw new RuntimeException(e);
         }
-        //删除购物车数据
         Cart removeCart = cartMapper.findCartByUserId(user.getId().toString());
         try {
             cartMapper.deleteByPrimaryKey(removeCart);
@@ -80,6 +132,30 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
         } catch (RuntimeException e) {
             throw new RuntimeException(e);
         }
+        return getOrder(model);
+    }
+    
+    private Double calculateDeliveryFee(String userAddress, String deliveryAddress) {
+        double baseFee = 5.0;
+        return baseFee;
+    }
+    
+    @Transactional
+    public String confirmReceive(String orderId, Model model) {
+        CakeOrder cakeOrder = this.selectById(orderId);
+        User user = userMapper.findByName(UserUtils.getUserName());
+        
+        if (!cakeOrder.getUserId().equals(user.getId().toString())) {
+            return "redirect:/user/order";
+        }
+        
+        cakeOrder.setReceiveStatus(OrderStatusEnum.RECEIVED.getValue());
+        cakeOrder.setUpdateUser(user.getUsername());
+        cakeOrder.setUpdateTime(new Date());
+        cakeOrder.setActualDeliveryTime(new Date());
+        
+        this.updateById(cakeOrder);
+        
         return getOrder(model);
     }
 
@@ -109,7 +185,7 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
             cakeOrder.setUpdateUser(user.getUsername());
             cakeOrder.setUpdateTime(new Date());
             this.updateById(cakeOrder);
-            return "redirect:/manage/order-manage";//管理订单界面
+            return "redirect:/manage/order-manage";
         } else {
             cakeOrder.setStatus(OrderStatusEnum.CANCELED.getValue());
             cakeOrder.setUpdateUser(user.getUsername());
@@ -137,13 +213,13 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
         User user = userMapper.findByName(UserUtils.getUserName());
         Example example = new Example(CakeOrder.class);
         Example.Criteria criteria = example.createCriteria();
-        criteria.andEqualTo("status","TO_BE_PAID");//查询还未支付的订单
+        criteria.andEqualTo("status","TO_BE_PAID");
         criteria.andEqualTo("userId",user.getId());
         List<CakeOrder> cakeOrders = this.selectByExample(example);
 
         Example example2 = new Example(CakeOrder.class);
         Example.Criteria criteria2 = example2.createCriteria();
-        criteria2.andEqualTo("status","PAID");//查询已经支付的订单
+        criteria2.andEqualTo("status","PAID");
         criteria2.andEqualTo("userId",user.getId());
         List<CakeOrder> receiveOrderList  = this.selectByExample(example2);
 

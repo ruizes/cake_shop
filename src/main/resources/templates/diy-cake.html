@@ -1,0 +1,671 @@
+<!DOCTYPE HTML>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>DIY定制蛋糕</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <link th:href="@{~/css/style.css}" rel="stylesheet" type="text/css" media="all"/>
+    <link th:href="@{~/assets/css/amazeui.min.css}" rel="stylesheet" type="text/css" media="all"/>
+    <link th:href="@{~/css/notyf.min.css}" rel="stylesheet" type="text/css" media="all"/>
+    <link th:href='@{http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800}' rel='stylesheet'
+          type='text/css'>
+    <script type="text/javascript" th:src="@{~/js/jquery.min.js}"></script>
+    <script type="text/javascript" th:src="@{~/js/notyf.min.js}"></script>
+    <style>
+        .diy-container {
+            padding: 20px 0;
+            background: #fff;
+        }
+        .diy-title {
+            text-align: center;
+            font-size: 28px;
+            color: #758552;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+        .diy-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        .section-title {
+            font-size: 18px;
+            color: #758552;
+            margin-bottom: 15px;
+            font-weight: bold;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #758552;
+        }
+        .option-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .option-item {
+            width: 140px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .option-item:hover {
+            border-color: #758552;
+            box-shadow: 0 2px 10px rgba(117, 133, 82, 0.3);
+        }
+        .option-item.selected {
+            border-color: #f92a5f;
+            background: #fff5f7;
+        }
+        .option-item img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+        .option-name {
+            font-size: 14px;
+            color: #333;
+            font-weight: bold;
+        }
+        .option-price {
+            font-size: 13px;
+            color: #f92a5f;
+            margin-top: 5px;
+        }
+        .option-desc {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        .preview-section {
+            position: sticky;
+            top: 20px;
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        .preview-title {
+            font-size: 18px;
+            color: #758552;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .preview-area {
+            background: #fff;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            min-height: 200px;
+            margin-bottom: 15px;
+        }
+        .preview-img {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 8px;
+        }
+        .price-summary {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 14px;
+        }
+        .price-row.total {
+            font-size: 18px;
+            font-weight: bold;
+            color: #f92a5f;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+            margin-top: 5px;
+        }
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+        .btn-primary {
+            background: #758552;
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: #617044;
+        }
+        .btn-danger {
+            background: #f92a5f;
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background: #e02452;
+        }
+        .flavor-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .flavor-tab {
+            padding: 8px 20px;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .flavor-tab:hover {
+            background: #758552;
+            color: #fff;
+            border-color: #758552;
+        }
+        .flavor-tab.active {
+            background: #758552;
+            color: #fff;
+            border-color: #758552;
+        }
+        .category-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .category-tab {
+            padding: 6px 15px;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+        .category-tab:hover {
+            background: #758552;
+            color: #fff;
+            border-color: #758552;
+        }
+        .category-tab.active {
+            background: #758552;
+            color: #fff;
+            border-color: #758552;
+        }
+        .custom-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .custom-textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            height: 80px;
+            resize: vertical;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .checkbox-label input {
+            margin-right: 8px;
+        }
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .step-item {
+            padding: 10px 25px;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            margin: 0 5px;
+            border-radius: 5px;
+            color: #999;
+            cursor: pointer;
+        }
+        .step-item.active {
+            background: #758552;
+            color: #fff;
+            border-color: #758552;
+        }
+        .step-item.completed {
+            background: #52c41a;
+            color: #fff;
+            border-color: #52c41a;
+        }
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        .quantity-control .decre, .quantity-control .incre {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #ddd;
+            background: #f5f5f5;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .quantity-control .count {
+            width: 50px;
+            height: 30px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-left: none;
+            border-right: none;
+        }
+        .empty-placeholder {
+            color: #999;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="front/common/header::html"></div>
+<div th:replace="front/common/category::html"></div>
+
+<div class="wrap diy-container">
+    <h1 class="diy-title">🎂 定制属于你的专属蛋糕</h1>
+    
+    <div class="am-g">
+        <div class="am-u-md-8">
+            <div class="diy-section">
+                <div class="section-title">第一步：选择蛋糕胚</div>
+                <div class="flavor-tabs" id="flavorTabs">
+                    <div class="flavor-tab active" data-flavor="全部">全部</div>
+                    <div class="flavor-tab" th:each="flavor : ${baseFlavors}" th:data-flavor="${flavor}" th:text="${flavor}">口味</div>
+                </div>
+                <div class="option-grid" id="baseOptions">
+                    <div class="option-item" th:each="base : ${cakeBases}" 
+                         th:data-id="${base.id}" 
+                         th:data-price="${base.price}"
+                         th:data-flavor="${base.flavor}">
+                        <img th:src="@{'~/images/'+${base.img}+'.jpg'}" 
+                             th:onerror="this.src='/images/cake7.jpg'" 
+                             th:alt="${base.name}">
+                        <div class="option-name" th:text="${base.name}">名称</div>
+                        <div class="option-desc" th:text="${base.size}">尺寸</div>
+                        <div class="option-price" th:text="'￥' + ${base.price}">价格</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="diy-section">
+                <div class="section-title">第二步：选择奶油样式</div>
+                <div class="category-tabs" id="styleTabs">
+                    <div class="category-tab active" data-category="全部">全部</div>
+                    <div class="category-tab" th:each="cat : ${styleCategories}" th:data-category="${cat}" th:text="${cat}">分类</div>
+                </div>
+                <div class="option-grid" id="styleOptions">
+                    <div class="option-item" th:each="style : ${cakeStyles}" 
+                         th:data-id="${style.id}" 
+                         th:data-price="${style.price}"
+                         th:data-category="${style.category}">
+                        <img th:src="@{'~/images/'+${style.img}+'.jpg'}" 
+                             th:onerror="this.src='/images/cake7.jpg'" 
+                             th:alt="${style.name}">
+                        <div class="option-name" th:text="${style.name}">名称</div>
+                        <div class="option-price" th:text="${style.price} > 0 ? '￥' + ${style.price} : '免费'">价格</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="diy-section">
+                <div class="section-title">第三步：选择图案（可选）</div>
+                <div class="category-tabs" id="patternTabs">
+                    <div class="category-tab active" data-category="全部">全部</div>
+                    <div class="category-tab" th:each="cat : ${patternCategories}" th:data-category="${cat}" th:text="${cat}">分类</div>
+                </div>
+                <div class="option-grid" id="patternOptions">
+                    <div class="option-item" th:each="pattern : ${cakePatterns}" 
+                         th:data-id="${pattern.id}" 
+                         th:data-price="${pattern.price}"
+                         th:data-category="${pattern.category}">
+                        <img th:src="@{'~/images/'+${pattern.img}+'.jpg'}" 
+                             th:onerror="this.src='/images/cake7.jpg'" 
+                             th:alt="${pattern.name}">
+                        <div class="option-name" th:text="${pattern.name}">名称</div>
+                        <div class="option-price" th:text="${pattern.price} > 0 ? '￥' + ${pattern.price} : '免费'">价格</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="diy-section">
+                <div class="section-title">第四步：添加装饰（多选，可选）</div>
+                <div class="category-tabs" id="decorationTabs">
+                    <div class="category-tab active" data-category="全部">全部</div>
+                    <div class="category-tab" th:each="cat : ${decorationCategories}" th:data-category="${cat}" th:text="${cat}">分类</div>
+                </div>
+                <div class="option-grid" id="decorationOptions">
+                    <div class="option-item checkbox-label" th:each="dec : ${cakeDecorations}" 
+                         th:data-id="${dec.id}" 
+                         th:data-price="${dec.price}"
+                         th:data-category="${dec.category}">
+                        <input type="checkbox" class="decoration-checkbox">
+                        <img th:src="@{'~/images/'+${dec.img}+'.jpg'}" 
+                             th:onerror="this.src='/images/cake7.jpg'" 
+                             th:alt="${dec.name}">
+                        <div class="option-name" th:text="${dec.name}">名称</div>
+                        <div class="option-price" th:text="'￥' + ${dec.price}">价格</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="diy-section">
+                <div class="section-title">第五步：添加自定义文字（可选）</div>
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">蛋糕上的文字（如：生日快乐）：</label>
+                    <input type="text" class="custom-input" id="customText" placeholder="最多20字" maxlength="20">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">特殊要求（选填）：</label>
+                    <textarea class="custom-textarea" id="specialRequest" placeholder="如有特殊要求请在此说明..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="am-u-md-4">
+            <div class="preview-section">
+                <div class="preview-title">📋 订单预览</div>
+                <div class="preview-area">
+                    <img class="preview-img" id="previewImg" src="/images/cake7.jpg" alt="蛋糕预览">
+                    <p class="empty-placeholder" id="previewHint">选择蛋糕胚后预览</p>
+                </div>
+
+                <div class="price-summary">
+                    <div class="price-row">
+                        <span>蛋糕胚：</span>
+                        <span id="basePrice">未选择</span>
+                    </div>
+                    <div class="price-row">
+                        <span>奶油样式：</span>
+                        <span id="stylePrice">未选择</span>
+                    </div>
+                    <div class="price-row">
+                        <span>图案：</span>
+                        <span id="patternPrice">未选择</span>
+                    </div>
+                    <div class="price-row">
+                        <span>装饰：</span>
+                        <span id="decorationPrice">未选择</span>
+                    </div>
+                    <div class="price-row total">
+                        <span>总价：</span>
+                        <span id="totalPrice">￥0.00</span>
+                    </div>
+                </div>
+
+                <div class="quantity-control">
+                    <input class="decre" type="button" onclick="decrement();">
+                    <input id="quantity" class="count" type="text" value="1" readonly>
+                    <input class="incre" type="button" onclick="increment();">
+                </div>
+
+                <button class="action-btn btn-danger" id="addToCartBtn">
+                    <i class="am-icon-shopping-cart"></i> 加入购物车
+                </button>
+                <button class="action-btn btn-primary" id="saveBtn">
+                    <i class="am-icon-save"></i> 保存配置
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="front/common/footer::html"></div>
+<a href="#" id="toTop" style="display: block;"><span id="toTopHover" style="opacity: 1;"></span></a>
+
+<script type="text/javascript">
+    var selectedBaseId = null;
+    var selectedBasePrice = 0;
+    var selectedStyleId = null;
+    var selectedStylePrice = 0;
+    var selectedPatternId = null;
+    var selectedPatternPrice = 0;
+    var selectedDecorationIds = [];
+    var selectedDecorationPrice = 0;
+    var savedDiyCakeId = null;
+    var notyf = new Notyf();
+
+    $(document).ready(function() {
+        bindOptionClicks();
+        bindCategoryTabs();
+        bindButtons();
+    });
+
+    function bindOptionClicks() {
+        $('#baseOptions .option-item').click(function() {
+            $('#baseOptions .option-item').removeClass('selected');
+            $(this).addClass('selected');
+            selectedBaseId = $(this).data('id');
+            selectedBasePrice = parseFloat($(this).data('price')) || 0;
+            updatePreview();
+            calculateTotalPrice();
+        });
+
+        $('#styleOptions .option-item').click(function() {
+            $('#styleOptions .option-item').removeClass('selected');
+            $(this).addClass('selected');
+            selectedStyleId = $(this).data('id');
+            selectedStylePrice = parseFloat($(this).data('price')) || 0;
+            updatePreview();
+            calculateTotalPrice();
+        });
+
+        $('#patternOptions .option-item').click(function() {
+            var wasSelected = $(this).hasClass('selected');
+            $('#patternOptions .option-item').removeClass('selected');
+            if (!wasSelected) {
+                $(this).addClass('selected');
+                selectedPatternId = $(this).data('id');
+                selectedPatternPrice = parseFloat($(this).data('price')) || 0;
+            } else {
+                selectedPatternId = null;
+                selectedPatternPrice = 0;
+            }
+            updatePreview();
+            calculateTotalPrice();
+        });
+
+        $('#decorationOptions .option-item').click(function(e) {
+            if (!$(e.target).is('input')) {
+                var checkbox = $(this).find('input[type="checkbox"]');
+                checkbox.prop('checked', !checkbox.prop('checked'));
+            }
+            updateDecorations();
+        });
+
+        $('#decorationOptions input[type="checkbox"]').change(function() {
+            updateDecorations();
+        });
+    }
+
+    function updateDecorations() {
+        selectedDecorationIds = [];
+        selectedDecorationPrice = 0;
+        $('#decorationOptions input[type="checkbox"]:checked').each(function() {
+            var item = $(this).closest('.option-item');
+            selectedDecorationIds.push(item.data('id'));
+            selectedDecorationPrice += parseFloat(item.data('price')) || 0;
+            item.addClass('selected');
+        });
+        $('#decorationOptions input[type="checkbox"]:not(:checked)').each(function() {
+            $(this).closest('.option-item').removeClass('selected');
+        });
+        calculateTotalPrice();
+    }
+
+    function bindCategoryTabs() {
+        $('#flavorTabs .flavor-tab').click(function() {
+            $('#flavorTabs .flavor-tab').removeClass('active');
+            $(this).addClass('active');
+            var flavor = $(this).data('flavor');
+            filterOptions('#baseOptions', 'flavor', flavor);
+        });
+
+        $('#styleTabs .category-tab').click(function() {
+            $('#styleTabs .category-tab').removeClass('active');
+            $(this).addClass('active');
+            var category = $(this).data('category');
+            filterOptions('#styleOptions', 'category', category);
+        });
+
+        $('#patternTabs .category-tab').click(function() {
+            $('#patternTabs .category-tab').removeClass('active');
+            $(this).addClass('active');
+            var category = $(this).data('category');
+            filterOptions('#patternOptions', 'category', category);
+        });
+
+        $('#decorationTabs .category-tab').click(function() {
+            $('#decorationTabs .category-tab').removeClass('active');
+            $(this).addClass('active');
+            var category = $(this).data('category');
+            filterOptions('#decorationOptions', 'category', category);
+        });
+    }
+
+    function filterOptions(container, attr, value) {
+        if (value === '全部') {
+            $(container + ' .option-item').show();
+        } else {
+            $(container + ' .option-item').hide();
+            $(container + ' .option-item[data-' + attr + '="' + value + '"]').show();
+        }
+    }
+
+    function updatePreview() {
+        var baseItem = $('#baseOptions .option-item.selected');
+        if (baseItem.length > 0) {
+            var img = baseItem.find('img').attr('src');
+            $('#previewImg').attr('src', img);
+            $('#previewHint').hide();
+        }
+    }
+
+    function calculateTotalPrice() {
+        var decorationIds = selectedDecorationIds.join(',');
+        
+        $.post('/diy/api/calculatePrice', {
+            cakeBaseId: selectedBaseId,
+            cakeStyleId: selectedStyleId,
+            cakePatternId: selectedPatternId,
+            decorationIds: decorationIds
+        }, function(data) {
+            updatePriceDisplay(data.totalPrice);
+        });
+    }
+
+    function updatePriceDisplay(totalPrice) {
+        $('#basePrice').text(selectedBaseId ? '￥' + selectedBasePrice.toFixed(2) : '未选择');
+        $('#stylePrice').text(selectedStyleId ? '￥' + selectedStylePrice.toFixed(2) : '未选择');
+        $('#patternPrice').text(selectedPatternId ? '￥' + selectedPatternPrice.toFixed(2) : '未选择');
+        $('#decorationPrice').text(selectedDecorationIds.length > 0 ? '￥' + selectedDecorationPrice.toFixed(2) : '未选择');
+        $('#totalPrice').text('￥' + (totalPrice || 0).toFixed(2));
+    }
+
+    function bindButtons() {
+        $('#saveBtn').click(function() {
+            if (!selectedBaseId) {
+                notyf.alert('请至少选择蛋糕胚');
+                return;
+            }
+            
+            var decorationIds = selectedDecorationIds.join(',');
+            
+            $.post('/diy/api/save', {
+                id: savedDiyCakeId,
+                name: 'DIY定制蛋糕',
+                cakeBaseId: selectedBaseId,
+                cakeStyleId: selectedStyleId,
+                cakePatternId: selectedPatternId,
+                decorationIds: decorationIds,
+                customText: $('#customText').val(),
+                specialRequest: $('#specialRequest').val()
+            }, function(data) {
+                if (data.success) {
+                    savedDiyCakeId = data.diyCakeId;
+                    notyf.confirm('配置已保存');
+                }
+            });
+        });
+
+        $('#addToCartBtn').click(function() {
+            let isUser = [[${#httpServletRequest.remoteUser}]]+'';
+            if (isUser === 0) {
+                notyf.alert('您尚未登陆，2秒后跳转到登录页');
+                setTimeout(function(){ window.location.href = '/cake/login'; }, 2000);
+                return;
+            }
+            
+            if (!selectedBaseId) {
+                notyf.alert('请至少选择蛋糕胚');
+                return;
+            }
+            
+            var decorationIds = selectedDecorationIds.join(',');
+            
+            $.post('/diy/api/save', {
+                id: savedDiyCakeId,
+                name: 'DIY定制蛋糕',
+                cakeBaseId: selectedBaseId,
+                cakeStyleId: selectedStyleId,
+                cakePatternId: selectedPatternId,
+                decorationIds: decorationIds,
+                customText: $('#customText').val(),
+                specialRequest: $('#specialRequest').val()
+            }, function(saveData) {
+                if (saveData.success) {
+                    var quantity = $('#quantity').val();
+                    $.post('/cart/addDiyCart', {
+                        diyCakeId: saveData.diyCakeId,
+                        quantity: parseInt(quantity)
+                    }, function(addData) {
+                        if (addData.success) {
+                            $('#cartCount').html(' (' + addData.count + ')');
+                            notyf.confirm('已加入购物车');
+                        }
+                    });
+                }
+            });
+        });
+    }
+
+    function increment() {
+        let quantity = $("#quantity");
+        let n = parseInt(quantity.val());
+        if (n < 50) {
+            n++;
+            quantity.val(n);
+        }
+    }
+
+    function decrement() {
+        let quantity = $("#quantity");
+        let n = parseInt(quantity.val());
+        if (n > 1) {
+            n--;
+            quantity.val(n);
+        }
+    }
+</script>
+</body>
+</html>

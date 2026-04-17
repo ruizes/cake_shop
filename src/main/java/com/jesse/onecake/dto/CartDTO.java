@@ -9,6 +9,8 @@ public class CartDTO {
 
     private Integer id;
 
+    private String cartDetailId;
+
     private String name;
 
     private Integer quantity;
@@ -20,4 +22,10 @@ public class CartDTO {
     private String userId;
 
     private Double totalPrice;
+
+    private Boolean isDiy;
+
+    private String diyCakeId;
+
+    private String diyCakeDetail;
 }
