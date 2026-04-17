@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>订单详情管理</title>
+    <meta name="description" content="这是一个订单详情页面">
+    <meta name="keywords" content="index">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="Cache-Control" content="no-siteapp"/>
+    <meta name="apple-mobile-web-app-title" content="Amaze UI"/>
+    <link rel="icon" type="image/png" href="/assets/i/favicon.png">
+    <link rel="apple-touch-icon-precomposed" href="/assets/i/app-icon72x72@2x.png">
+    <link rel="stylesheet" href="/assets/css/amazeui.min.css"/>
+    <link rel="stylesheet" href="/assets/css/amazeui.datatables.min.css"/>
+    <link rel="stylesheet" href="/assets/css/app.css">
+    <script src="/assets/js/echarts.min.js"></script>
+    <script src="/assets/js/jquery.min.js"></script>
+    <style>
+        .order-header {
+            background: #f8f8f8;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .order-info-row {
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        .order-info-row label {
+            color: #999;
+            display: inline-block;
+            width: 100px;
+        }
+        .order-info-row .value {
+            color: #333;
+        }
+        .delivery-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .badge-together {
+            background: #e8f4ff;
+            color: #1e88e5;
+        }
+        .badge-separate {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+        .detail-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .detail-header {
+            background: #fafafa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .detail-body {
+            padding: 20px;
+        }
+        .detail-info {
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .detail-info label {
+            color: #999;
+            display: inline-block;
+            width: 80px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+        .status-pending {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+        .status-delivering {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        .status-received {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+        .product-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid #eee;
+        }
+    </style>
+</head>
+
+<body data-type="widgets">
+<script src="/assets/js/theme.js"></script>
+<div class="am-g tpl-g">
+    <div th:replace="manage/common/header::html"></div>
+    <div th:replace="manage/common/switch-theme::html"></div>
+    <div th:replace="manage/common/left-side-bar::html"></div>
+
+    <div class="tpl-content-wrapper">
+        <div class="row-content am-cf">
+            <div class="row">
+                <div class="am-u-sm-12 am-u-md-12 am-u-lg-12">
+                    <div class="widget am-cf">
+                        <div class="widget-head am-cf">
+                            <ol class="am-breadcrumb">
+                                <li><a href="/manage/" class="am-icon-home">首页</a></li>
+                                <li><a href="/manage/order-manage">订单管理</a></li>
+                                <li class="am-active">订单详情</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="widget-body  am-fr">
+                            <div class="order-header">
+                                <h4 style="margin: 0 0 15px 0; font-size: 16px;">
+                                    <i class="am-icon-file-text-o"></i> 订单信息
+                                </h4>
+                                <div class="order-info-row">
+                                    <label>订单号:</label>
+                                    <span class="value" th:text="${order.id}"></span>
+                                </div>
+                                <div class="order-info-row">
+                                    <label>用户ID:</label>
+                                    <span class="value" th:text="${order.userId}"></span>
+                                </div>
+                                <div class="order-info-row">
+                                    <label>订单状态:</label>
+                                    <span class="value">
+                                        <span th:switch="${order.status}">
+                                            <span th:case="'TO_BE_PAID'" class="am-badge am-badge-secondary">待支付</span>
+                                            <span th:case="'PAID'" class="am-badge am-badge-success">已支付</span>
+                                            <span th:case="'CANCELED'" class="am-badge am-badge-danger">已取消</span>
+                                        </span>
+                                    </span>
+                                </div>
+                                <div class="order-info-row">
+                                    <label>配送方式:</label>
+                                    <span class="value">
+                                        <span th:switch="${order.deliveryType}">
+                                            <span th:case="'TOGETHER'">
+                                                一起送<span class="delivery-badge badge-together">统一配送</span>
+                                            </span>
+                                            <span th:case="'SEPARATE'">
+                                                分开送<span class="delivery-badge badge-separate">分别配送</span>
+                                            </span>
+                                            <span th:case="*">
+                                                一起送<span class="delivery-badge badge-together">统一配送</span>
+                                            </span>
+                                        </span>
+                                    </span>
+                                </div>
+                                <div class="order-info-row">
+                                    <label>收货状态:</label>
+                                    <span class="value">
+                                        <span th:switch="${order.receiveStatus}">
+                                            <span th:case="'NOT_RECEIVED'" class="am-badge am-badge-primary">待发货</span>
+                                            <span th:case="'DELIVERING'" class="am-badge am-badge-warning">配送中</span>
+                                            <span th:case="'RECEIVED'" class="am-badge am-badge-success">已送达</span>
+                                            <span th:case="'PAIDCANCELED'" class="am-badge am-badge-danger">已取消</span>
+                                        </span>
+                                    </span>
+                                </div>
+                                <div class="order-info-row">
+                                    <label>创建时间:</label>
+                                    <span class="value" th:text="${#dates.format(order.createTime, 'yyyy-MM-dd HH:mm:ss')}"></span>
+                                </div>
+                                <div class="order-info-row" th:if="${order.deliveryTime != null}">
+                                    <label>发货时间:</label>
+                                    <span class="value" th:text="${#dates.format(order.deliveryTime, 'yyyy-MM-dd HH:mm:ss')}"></span>
+                                </div>
+                            </div>
+
+                            <h4 style="margin: 20px 0 15px 0; font-size: 16px;">
+                                <i class="am-icon-list"></i> 配送单列表
+                            </h4>
+                            
+                            <div th:if="${orderDetailList.size()} eq 0">
+                                <div class="am-alert am-alert-warning" data-am-alert>
+                                    <button type="button" class="am-close">&times;</button>
+                                    <p>暂无配送单信息</p>
+                                </div>
+                            </div>
+                            
+                            <div th:if="${orderDetailList.size()} ne 0">
+                                <div class="detail-card" th:each="detail,stat : ${orderDetailList}">
+                                    <div class="detail-header">
+                                        <span style="font-weight: bold; font-size: 15px;">配送单 <span th:text="${stat.count}"></span></span>
+                                        <span class="status-badge" th:classappend="${
+                                            detail.deliveryStatus == 'DELIVERING' ? 'status-delivering' :
+                                            detail.deliveryStatus == 'RECEIVED' ? 'status-received' : 'status-pending'
+                                        }">
+                                            <span th:switch="${detail.deliveryStatus}">
+                                                <span th:case="'NOT_RECEIVED'">待发货</span>
+                                                <span th:case="'DELIVERING'">配送中</span>
+                                                <span th:case="'RECEIVED'">已收货</span>
+                                                <span th:case="*">待发货</span>
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <div class="detail-body">
+                                        <div style="display: flex; align-items: flex-start;">
+                                            <img th:src="@{~/images/cake7.jpg}" class="product-img" alt="商品图片">
+                                            <div style="margin-left: 20px; flex: 1;">
+                                                <div class="detail-info">
+                                                    <label>配送单ID:</label>
+                                                    <span th:text="${detail.id}"></span>
+                                                </div>
+                                                <div class="detail-info">
+                                                    <label>收货人:</label>
+                                                    <span th:text="${detail.receiver} ?: '未填写'"></span>
+                                                </div>
+                                                <div class="detail-info">
+                                                    <label>联系电话:</label>
+                                                    <span th:text="${detail.receiverPhone} ?: '未填写'"></span>
+                                                </div>
+                                                <div class="detail-info">
+                                                    <label>收货地址:</label>
+                                                    <span th:text="${detail.address} ?: '未填写'"></span>
+                                                </div>
+                                                <div class="detail-info">
+                                                    <label>商品数量:</label>
+                                                    <span th:text="${detail.quantity}"></span> 件
+                                                </div>
+                                                <div class="detail-info">
+                                                    <label>商品金额:</label>
+                                                    ￥<span th:text="${#numbers.formatDecimal(detail.price * detail.quantity, 0, 2)}"></span>
+                                                </div>
+                                                <div class="detail-info" th:if="${detail.deliveryTime != null}">
+                                                    <label>发货时间:</label>
+                                                    <span th:text="${#dates.format(detail.deliveryTime, 'yyyy-MM-dd HH:mm:ss')}"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div style="margin-top: 20px; padding-top: 15px; border-top: 1px dashed #e0e0e0;">
+                                            <div th:if="${order.deliveryType == 'SEPARATE' and detail.deliveryStatus == 'NOT_RECEIVED' and order.status == 'PAID'}">
+                                                <a th:href="@{'/order/deliveryOrderDetail/' + ${detail.id}}"
+                                                   class="am-btn am-btn-primary am-btn-sm">
+                                                    <i class="am-icon-send"></i> 单独发货
+                                                </a>
+                                            </div>
+                                            <div th:if="${order.deliveryType != 'SEPARATE' and detail.deliveryStatus == 'NOT_RECEIVED' and order.status == 'PAID'}">
+                                                <span class="am-text-muted">
+                                                    <i class="am-icon-info-circle"></i> 统一配送，请在订单列表页点击"发货"
+                                                </span>
+                                            </div>
+                                            <div th:if="${detail.deliveryStatus != 'NOT_RECEIVED'}">
+                                                <span class="am-text-muted">
+                                                    <i class="am-icon-check-circle"></i> 已处理
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 30px;">
+                                <a href="/manage/order-manage" class="am-btn am-btn-default">
+                                    <i class="am-icon-arrow-left"></i> 返回订单列表
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/js/amazeui.min.js"></script>
+<script src="/assets/js/amazeui.datatables.min.js"></script>
+<script src="/assets/js/dataTables.responsive.min.js"></script>
+<script src="/assets/js/app.js"></script>
+
+</body>
+
+</html>

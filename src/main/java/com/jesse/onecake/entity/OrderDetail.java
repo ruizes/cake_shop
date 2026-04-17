@@ -26,6 +26,18 @@ public class OrderDetail extends IdEntity implements Serializable {
     @Column(name = "address")
     private String address;
 
+    @Column(name = "receiver")
+    private String receiver;
+
+    @Column(name = "receiver_phone")
+    private String receiverPhone;
+
+    @Column(name = "delivery_status")
+    private String deliveryStatus;
+
+    @Column(name = "delivery_time")
+    private Date deliveryTime;
+
     @Column(name = "create_date")
     private Date createDate;
 

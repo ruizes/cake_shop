@@ -11,6 +11,10 @@
     <result column="quantity" jdbcType="INTEGER" property="quantity" />
     <result column="price" jdbcType="DOUBLE" property="price" />
     <result column="address" jdbcType="VARCHAR" property="address" />
+    <result column="receiver" jdbcType="VARCHAR" property="receiver" />
+    <result column="receiver_phone" jdbcType="VARCHAR" property="receiverPhone" />
+    <result column="delivery_status" jdbcType="VARCHAR" property="deliveryStatus" />
+    <result column="delivery_time" jdbcType="TIMESTAMP" property="deliveryTime" />
     <result column="create_date" jdbcType="TIMESTAMP" property="createDate" />
     <result column="update_date" jdbcType="TIMESTAMP" property="updateDate" />
   </resultMap>
