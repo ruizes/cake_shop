@@ -31,6 +31,15 @@ public class CartController extends BaseController<CartBiz,Cart> {
         return this.biz.addCart(cakeId,Integer.valueOf(quantity));
     }
 
+    @RequestMapping(value = "/addDiyCart",method = RequestMethod.POST)
+    public @ResponseBody
+    Object addDiyCart (String diyCakeId, Integer quantity) {
+        if (quantity == null) {
+            quantity = 1;
+        }
+        return this.biz.addDiyCakeToCart(diyCakeId, quantity);
+    }
+
     @RequestMapping(value = "/cartCount",method = RequestMethod.POST)
     public @ResponseBody
     Object cartCount () {
@@ -51,11 +60,24 @@ public class CartController extends BaseController<CartBiz,Cart> {
         return this.biz.changeCartQuantity(cakeId,operation,model);
     }
 
+    @RequestMapping(value = "/changeDiyCartQuantity",method = RequestMethod.POST)
+    public String changeDiyCartQuantity(String cartDetailId,String operation,Model model) {
+        return this.biz.changeDiyCartQuantity(cartDetailId,operation,model);
+    }
+
     @RequestMapping(value = "/removeOne/{cakeId}",method = RequestMethod.GET)
     public String single(@PathVariable("cakeId") String cakeId,Model model) {
         if (cakeId == null) {
             throw new RuntimeException("删除购物车商品ID为空,请确认");
         }
         return this.biz.removeOne(cakeId,model);
+    }
+
+    @RequestMapping(value = "/removeDiy/{cartDetailId}",method = RequestMethod.GET)
+    public String removeDiyCake(@PathVariable("cartDetailId") String cartDetailId,Model model) {
+        if (cartDetailId == null) {
+            throw new RuntimeException("删除购物车商品ID为空,请确认");
+        }
+        return this.biz.removeDiyCake(cartDetailId,model);
     }
 }

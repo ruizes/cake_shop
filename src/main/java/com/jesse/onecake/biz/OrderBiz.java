@@ -33,6 +33,8 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
     private CakeMapper cakeMapper;
     @Autowired
     private OrderDetailMapper orderDetailMapper;
+    @Autowired
+    private DiyCakeBiz diyCakeBiz;
 
     @Transactional
     public String purchaseAll(Model model, String deliveryType, String deliveryAddress, 
@@ -88,13 +90,28 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
         cartDetails.forEach(cartDetail -> {
             OrderDetail orderDetail = new OrderDetail();
             orderDetail.setOrderId(order.getId().toString());
-            orderDetail.setCakeId(cartDetail.getCakeId());
             orderDetail.setQuantity(cartDetail.getQuantity());
-            Cake cake = cakeMapper.selectByPrimaryKey(cartDetail.getCakeId());
-            orderDetail.setPrice(cake.getPrice());
             orderDetail.setAddress(order.getDeliveryAddress());
             orderDetail.setId(idService.genId());
             orderDetail.setCreateDate(new Date());
+            
+            if (cartDetail.getIsDiy() != null && cartDetail.getIsDiy()) {
+                DiyCake diyCake = diyCakeBiz.getDiyCakeWithDetails(cartDetail.getDiyCakeId());
+                if (diyCake != null) {
+                    orderDetail.setDiyCakeId(cartDetail.getDiyCakeId());
+                    orderDetail.setIsDiy(true);
+                    orderDetail.setPrice(diyCake.getTotalPrice());
+                    orderDetail.setDiyCakeDetail(diyCakeBiz.getDiyCakeJson(diyCake));
+                }
+            } else {
+                orderDetail.setCakeId(cartDetail.getCakeId());
+                orderDetail.setIsDiy(false);
+                Cake cake = cakeMapper.selectByPrimaryKey(cartDetail.getCakeId());
+                if (cake != null) {
+                    orderDetail.setPrice(cake.getPrice());
+                }
+            }
+            
             try {
                 this.orderDetailMapper.insertSelective(orderDetail);
             } catch (RuntimeException e) {
@@ -168,7 +185,7 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
             cakeOrder.setUpdateUser(user.getUsername());
             cakeOrder.setUpdateTime(new Date());
             this.updateById(cakeOrder);
-            return "redirect:/manage/order-manage";//管理订单界面
+            return "redirect:/manage/order-manage";
         } else {
             cakeOrder.setStatus(OrderStatusEnum.CANCELED.getValue());
             cakeOrder.setUpdateUser(user.getUsername());
@@ -196,13 +213,13 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
         User user = userMapper.findByName(UserUtils.getUserName());
         Example example = new Example(CakeOrder.class);
         Example.Criteria criteria = example.createCriteria();
-        criteria.andEqualTo("status","TO_BE_PAID");//查询还未支付的订单
+        criteria.andEqualTo("status","TO_BE_PAID");
         criteria.andEqualTo("userId",user.getId());
         List<CakeOrder> cakeOrders = this.selectByExample(example);
 
         Example example2 = new Example(CakeOrder.class);
         Example.Criteria criteria2 = example2.createCriteria();
-        criteria2.andEqualTo("status","PAID");//查询已经支付的订单
+        criteria2.andEqualTo("status","PAID");
         criteria2.andEqualTo("userId",user.getId());
         List<CakeOrder> receiveOrderList  = this.selectByExample(example2);
 

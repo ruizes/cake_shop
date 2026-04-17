@@ -61,6 +61,25 @@
             color: #52c41a;
             font-weight: bold;
         }
+        .diy-badge {
+            display: inline-block;
+            background: #f92a5f;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+        .diy-detail {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        .product-name {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
     </style>
 </head>
 <body>
@@ -71,7 +90,7 @@
     <div class="card-cart">
         <h2 class="cart-title" style="width: 80%">购物车</h2>
         <div th:if="${cartList.size()} eq 0" style="margin: 20px auto">
-            <p class="cart">购物车还没有蛋糕.点击<a href="/cake/"> 首页</a> 挑选吧！</p>
+            <p class="cart">购物车还没有蛋糕.点击<a href="/cake/"> 首页</a> 挑选，或<a href="/diy/"> DIY定制</a>吧！</p>
         </div>
         <form id="checkoutForm" action="/order/purchaseAll" method="post" th:if="${cartList.size()} ne 0">
             <div id="cartDetailList" th:fragment="cartDetailList">
@@ -98,16 +117,26 @@
                                     th:each="dto,dtoStat : ${cartList}">
                                     <td style="width: 10%;"><input name="check" type="checkbox" style="margin-right: 25px;"
                                                                    class="check-out-box"></td>
-                                    <td style="width: 30%;text-align: left"><img th:src="@{~/images/cake7.jpg}" alt=""
-                                                                                 class="avatar"></td>
+                                    <td style="width: 30%;text-align: left">
+                                        <img th:src="@{~/images/cake7.jpg}" alt="" class="avatar">
+                                        <span class="product-name" th:text="${dto.name}">商品名称</span>
+                                        <span class="diy-badge" th:if="${dto.isDiy}">DIY定制</span>
+                                        <div class="diy-detail" th:if="${dto.isDiy and dto.diyCakeDetail != null}" 
+                                             th:text="${#strings.abbreviate(dto.diyCakeDetail, 100)}">DIY详情</div>
+                                    </td>
                                     <td style="width: 10%;" th:text="${dto.price}">price</td>
                                     <td style="width: 20%;">
                                         <p class="inside-num">
                                             <input style="margin-left: 60px;" class="decre"
-                                                   th:onclick="'javascript:decrement(\''+${dto.id}+'\');'"
+                                                   th:onclick="${dto.isDiy} ? 
+                                                       'javascript:decrementDiy(\''+${dto.cartDetailId}+'\');' : 
+                                                       'javascript:decrement(\''+${dto.id}+'\');'"
                                                    type="button">
                                             <input class="count" type="text" th:value="${dto.quantity}" disabled="">
-                                            <input class="incre" th:onclick="'javascript:increment(\''+${dto.id}+'\');'"
+                                            <input class="incre" 
+                                                   th:onclick="${dto.isDiy} ? 
+                                                       'javascript:incrementDiy(\''+${dto.cartDetailId}+'\');' : 
+                                                       'javascript:increment(\''+${dto.id}+'\');'"
                                                    type="button">
                                         </p>
                                     </td>
@@ -115,7 +144,7 @@
                                         totalPrice
                                     </td>
                                     <td style="width: 20%;">
-                                        <a th:href="@{'/cart/removeOne/'+${dto.id}}"
+                                        <a th:href="${dto.isDiy} ? @{'/cart/removeDiy/'+${dto.cartDetailId}} : @{'/cart/removeOne/'+${dto.id}}"
                                            style="display:block; color: #666;text-decoration: none;font-size: 20px;"><i
                                                 class="am-icon-remove"></i></a>
                                     </td>
@@ -193,6 +222,14 @@
 
     function decrement(cakeId) {
         $('#cartDetailList').load('/cart/changeCartQuantity', {cakeId: cakeId, operation: 'decrement'});
+    }
+
+    function incrementDiy(cartDetailId) {
+        $('#cartDetailList').load('/cart/changeDiyCartQuantity', {cartDetailId: cartDetailId, operation: 'increment'});
+    }
+
+    function decrementDiy(cartDetailId) {
+        $('#cartDetailList').load('/cart/changeDiyCartQuantity', {cartDetailId: cartDetailId, operation: 'decrement'});
     }
 
     function changeCheckBox(e) {
