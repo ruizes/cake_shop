@@ -10,7 +10,77 @@
     <link th:href='@{http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800}' rel='stylesheet'
           type='text/css'>
     <script type="text/javascript" th:src="@{~/js/jquery.min.js}"></script>
-
+    <style>
+        .delivery-section {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 80%;
+        }
+        .delivery-type {
+            margin-bottom: 15px;
+        }
+        .delivery-type label {
+            margin-right: 20px;
+            cursor: pointer;
+        }
+        .delivery-type input[type="radio"] {
+            margin-right: 5px;
+        }
+        .delivery-info {
+            display: none;
+        }
+        .delivery-info.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 10px;
+        }
+        .form-group label {
+            display: inline-block;
+            width: 100px;
+            text-align: right;
+            margin-right: 10px;
+        }
+        .form-group input, .form-group textarea {
+            width: 300px;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+        .form-group textarea {
+            height: 60px;
+            resize: vertical;
+        }
+        .delivery-fee {
+            color: #f92a5f;
+            font-weight: bold;
+        }
+        .free-delivery {
+            color: #52c41a;
+            font-weight: bold;
+        }
+        .diy-badge {
+            display: inline-block;
+            background: #f92a5f;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+        .diy-detail {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        .product-name {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+    </style>
 </head>
 <body>
 <div th:replace="front/common/header::html"></div>
@@ -20,71 +90,124 @@
     <div class="card-cart">
         <h2 class="cart-title" style="width: 80%">购物车</h2>
         <div th:if="${cartList.size()} eq 0" style="margin: 20px auto">
-            <!--<h4 class="title">购物车空空如也</h4>-->
-            <p class="cart">购物车还没有蛋糕.点击<a href="/cake/"> 首页</a> 挑选吧！</p>
+            <p class="cart">购物车还没有蛋糕.点击<a href="/cake/"> 首页</a> 挑选，或<a href="/diy/"> DIY定制</a>吧！</p>
         </div>
-        <div id="cartDetailList" th:fragment="cartDetailList">
-            <div class="mens-toolbar" style="width: 80%">
-                <div class="cart">
-                    <div th:if="${cartList.size()} ne 0">
-                        <table>
-                            <tr style="font-size: 14px;border-bottom: 1px solid #DDDDDD;">
-                                <th style="width: 10%;">
-                                    <section class="sky-form">
-                                        <label class="checkbox">
-                                            <input id="all" type="checkbox" name="11" onclick="changeCheckBox(this)">
-                                            全选
-                                        </label>
-                                    </section>
-                                </th>
-                                <th style="width: 30%;text-align: left">商品</th>
-                                <th style="width: 10%;text-align: center">单价</th>
-                                <th style="width: 20%;text-align: center">数量</th>
-                                <th style="width: 10%;text-align: center">小计</th>
-                                <th style="width: 20%;text-align: center">操作</th>
-                            </tr>
-                            <tr style="font-size: 14px;border-bottom: 1px solid #DDDDDD;"
-                                th:each="dto,dtoStat : ${cartList}">
-                                <td style="width: 10%;"><input name="check" type="checkbox" style="margin-right: 25px;"
-                                                               class="check-out-box"></td>
-                                <td style="width: 30%;text-align: left"><img th:src="@{~/images/cake7.jpg}" alt=""
-                                                                             class="avatar"></td>
-                                <td style="width: 10%;" th:text="${dto.price}">price</td>
-                                <td style="width: 20%;">
-                                    <p class="inside-num">
-                                        <input style="margin-left: 60px;" class="decre"
-                                               th:onclick="'javascript:decrement(\''+${dto.id}+'\');'"
-                                               type="button">
-                                        <!--<i class="am-icon-plus"></i>-->
-                                        <input class="count" type="text" th:value="${dto.quantity}" disabled="">
-                                        <input class="incre" th:onclick="'javascript:increment(\''+${dto.id}+'\');'"
-                                               type="button">
-                                    </p>
-                                </td>
-                                <td style="width: 10%;" th:text="${#numbers.formatDecimal(dto.totalPrice, 0, 2)}">
-                                    totalPrice
-                                </td>
-                                <td style="width: 20%;">
-                                    <!--<a th:onclick="'javascript:removeOne(\''+${dto.id}+'\');'"-->
-                                    <a th:href="@{'/cart/removeOne/'+${dto.id}}"
-                                       style="display:block; color: #666;text-decoration: none;font-size: 20px;"><i
-                                            class="am-icon-remove"></i></a>
-                                </td>
-                            </tr>
+        <form id="checkoutForm" action="/order/purchaseAll" method="post" th:if="${cartList.size()} ne 0">
+            <div id="cartDetailList" th:fragment="cartDetailList">
+                <div class="mens-toolbar" style="width: 80%">
+                    <div class="cart">
+                        <div th:if="${cartList.size()} ne 0">
+                            <table>
+                                <tr style="font-size: 14px;border-bottom: 1px solid #DDDDDD;">
+                                    <th style="width: 10%;">
+                                        <section class="sky-form">
+                                            <label class="checkbox">
+                                                <input id="all" type="checkbox" name="11" onclick="changeCheckBox(this)">
+                                                全选
+                                            </label>
+                                        </section>
+                                    </th>
+                                    <th style="width: 30%;text-align: left">商品</th>
+                                    <th style="width: 10%;text-align: center">单价</th>
+                                    <th style="width: 20%;text-align: center">数量</th>
+                                    <th style="width: 10%;text-align: center">小计</th>
+                                    <th style="width: 20%;text-align: center">操作</th>
+                                </tr>
+                                <tr style="font-size: 14px;border-bottom: 1px solid #DDDDDD;"
+                                    th:each="dto,dtoStat : ${cartList}">
+                                    <td style="width: 10%;"><input name="check" type="checkbox" style="margin-right: 25px;"
+                                                                   class="check-out-box"></td>
+                                    <td style="width: 30%;text-align: left">
+                                        <img th:src="@{~/images/cake7.jpg}" alt="" class="avatar">
+                                        <span class="product-name" th:text="${dto.name}">商品名称</span>
+                                        <span class="diy-badge" th:if="${dto.isDiy}">DIY定制</span>
+                                        <div class="diy-detail" th:if="${dto.isDiy and dto.diyCakeDetail != null}" 
+                                             th:text="${#strings.abbreviate(dto.diyCakeDetail, 100)}">DIY详情</div>
+                                    </td>
+                                    <td style="width: 10%;" th:text="${dto.price}">price</td>
+                                    <td style="width: 20%;">
+                                        <p class="inside-num">
+                                            <input style="margin-left: 60px;" class="decre"
+                                                   th:onclick="${dto.isDiy} ? 
+                                                       'javascript:decrementDiy(\''+${dto.cartDetailId}+'\');' : 
+                                                       'javascript:decrement(\''+${dto.id}+'\');'"
+                                                   type="button">
+                                            <input class="count" type="text" th:value="${dto.quantity}" disabled="">
+                                            <input class="incre" 
+                                                   th:onclick="${dto.isDiy} ? 
+                                                       'javascript:incrementDiy(\''+${dto.cartDetailId}+'\');' : 
+                                                       'javascript:increment(\''+${dto.id}+'\');'"
+                                                   type="button">
+                                        </p>
+                                    </td>
+                                    <td style="width: 10%;" th:text="${#numbers.formatDecimal(dto.totalPrice, 0, 2)}">
+                                        totalPrice
+                                    </td>
+                                    <td style="width: 20%;">
+                                        <a th:href="${dto.isDiy} ? @{'/cart/removeDiy/'+${dto.cartDetailId}} : @{'/cart/removeOne/'+${dto.id}}"
+                                           style="display:block; color: #666;text-decoration: none;font-size: 20px;"><i
+                                                class="am-icon-remove"></i></a>
+                                    </td>
+                                </tr>
 
-                        </table>
+                            </table>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="mens-toolbar" style="width: 80%;border: none;" th:if="${cartList.size()} ne 0">
-                <!--<button class="grey" style="width:130px;float: right;background-color: #B08F68;border-bottom: 1px solid #746862;">结算</button>-->
-                <a class="btn_sum" id="purchaseAll" href="/order/purchaseAll">结算</a>
-                <span style="display: inline-block; float:right; padding: 0 10px 0 15px;font-size: 24px;color: #758552;margin-top: 4px;"
-                      th:text="|￥${#numbers.formatDecimal(allPrice, 0, 2)}|">24</span>
-                <span style="float:right;font-size: 14px;color: #758552;margin-top: 14px;">总价:</span>
-            </div>
+                
+                <div class="delivery-section" th:if="${cartList.size()} ne 0">
+                    <h3 style="margin-bottom: 15px;color: #758552;">配送方式</h3>
+                    <div class="delivery-type">
+                        <label>
+                            <input type="radio" name="deliveryType" value="DELIVERY" checked onchange="toggleDeliveryInfo()">
+                            <i class="am-icon-motorcycle"></i> 外卖配送
+                            <span class="delivery-fee">（配送费：¥5.00）</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="deliveryType" value="SELF_PICKUP" onchange="toggleDeliveryInfo()">
+                            <i class="am-icon-shopping-bag"></i> 到店自取
+                            <span class="free-delivery">（免配送费）</span>
+                        </label>
+                    </div>
+                    
+                    <div id="deliveryInfo" class="delivery-info active">
+                        <div class="form-group">
+                            <label for="deliveryAddress">配送地址：</label>
+                            <input type="text" id="deliveryAddress" name="deliveryAddress" 
+                                   th:value="${currentUser != null ? currentUser.address : ''}"
+                                   placeholder="请输入详细配送地址" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="receiverName">收货人：</label>
+                            <input type="text" id="receiverName" name="receiverName"
+                                   th:value="${currentUser != null ? currentUser.name : ''}"
+                                   placeholder="请输入收货人姓名" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="receiverPhone">联系电话：</label>
+                            <input type="text" id="receiverPhone" name="receiverPhone"
+                                   th:value="${currentUser != null ? currentUser.phone : ''}"
+                                   placeholder="请输入联系电话" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="deliveryNote">配送备注：</label>
+                            <textarea id="deliveryNote" name="deliveryNote" 
+                                      placeholder="选填，如：不要放香菜、几点送达等"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mens-toolbar" style="width: 80%;border: none;" th:if="${cartList.size()} ne 0">
+                    <button type="submit" class="btn_sum" id="purchaseAllBtn" style="border:none;cursor:pointer;">
+                        提交订单
+                    </button>
+                    <span style="display: inline-block; float:right; padding: 0 10px 0 15px;font-size: 24px;color: #758552;margin-top: 4px;"
+                          th:text="|￥${#numbers.formatDecimal(allPrice, 0, 2)}|">24</span>
+                    <span style="float:right;font-size: 14px;color: #758552;margin-top: 14px;">商品总价:</span>
+                </div>
 
-        </div>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -101,6 +224,14 @@
         $('#cartDetailList').load('/cart/changeCartQuantity', {cakeId: cakeId, operation: 'decrement'});
     }
 
+    function incrementDiy(cartDetailId) {
+        $('#cartDetailList').load('/cart/changeDiyCartQuantity', {cartDetailId: cartDetailId, operation: 'increment'});
+    }
+
+    function decrementDiy(cartDetailId) {
+        $('#cartDetailList').load('/cart/changeDiyCartQuantity', {cartDetailId: cartDetailId, operation: 'decrement'});
+    }
+
     function changeCheckBox(e) {
         if (e.checked) {
             $("input[name='check']").prop("checked", true)
@@ -112,5 +243,25 @@
     function removeOne(cakeId) {
         $('#cartDetailList').load('/cart/removeOne', {cakeId: cakeId});
     }
+    
+    function toggleDeliveryInfo() {
+        var deliveryType = $('input[name="deliveryType"]:checked').val();
+        var deliveryInfo = $('#deliveryInfo');
+        if (deliveryType === 'DELIVERY') {
+            deliveryInfo.addClass('active');
+            $('#deliveryAddress').prop('required', true);
+            $('#receiverName').prop('required', true);
+            $('#receiverPhone').prop('required', true);
+        } else {
+            deliveryInfo.removeClass('active');
+            $('#deliveryAddress').prop('required', false);
+            $('#receiverName').prop('required', false);
+            $('#receiverPhone').prop('required', false);
+        }
+    }
+    
+    $(document).ready(function() {
+        toggleDeliveryInfo();
+    });
 </script>
 </html>
