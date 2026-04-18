@@ -116,6 +116,79 @@
                                     </div>
                                 </div>
                                 <div class="am-form-group">
+                                    <label class="am-u-sm-3 am-form-label">是否为机会商品</label>
+                                    <div class="am-u-sm-9">
+                                        <div class="tpl-switch">
+                                            <input type="checkbox" class="ios-switch bigswitch tpl-switch-btn"
+                                                   th:checked="${cake?.isOpportunity eq 'true'}" name="isOpportunity">
+                                            <div class="tpl-switch-btn-view">
+                                                <div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <small>机会商品仅在指定时间段内享受折扣价格</small>
+                                    </div>
+                                </div>
+                                <div class="am-form-group">
+                                    <label for="discountPrice" class="am-u-sm-3 am-form-label">折扣价格 <span
+                                            class="tpl-form-line-small-title">Discount Price</span></label>
+                                    <div class="am-u-sm-9">
+                                        <input type="text" class="tpl-form-input" id="discountPrice" name="discountPrice" th:value="${cake?.discountPrice}" placeholder="例如：88.00">
+                                        <small>机会商品在折扣时段使用的价格</small>
+                                    </div>
+                                </div>
+                                <div class="am-form-group">
+                                    <label for="discountStartHour" class="am-u-sm-3 am-form-label">折扣开始时间 <span
+                                            class="tpl-form-line-small-title">Start Hour</span></label>
+                                    <div class="am-u-sm-9">
+                                        <select class="tpl-form-input" id="discountStartHour" name="discountStartHour" th:value="${cake?.discountStartHour}">
+                                            <option value="0" th:selected="${cake?.discountStartHour eq 0}">00:00</option>
+                                            <option value="1" th:selected="${cake?.discountStartHour eq 1}">01:00</option>
+                                            <option value="2" th:selected="${cake?.discountStartHour eq 2}">02:00</option>
+                                            <option value="3" th:selected="${cake?.discountStartHour eq 3}">03:00</option>
+                                            <option value="4" th:selected="${cake?.discountStartHour eq 4}">04:00</option>
+                                            <option value="5" th:selected="${cake?.discountStartHour eq 5}">05:00</option>
+                                            <option value="6" th:selected="${cake?.discountStartHour eq 6}">06:00</option>
+                                            <option value="7" th:selected="${cake?.discountStartHour eq 7}">07:00</option>
+                                            <option value="8" th:selected="${cake?.discountStartHour eq 8}">08:00</option>
+                                            <option value="9" th:selected="${cake?.discountStartHour eq 9}">09:00</option>
+                                            <option value="10" th:selected="${cake?.discountStartHour eq 10}">10:00</option>
+                                            <option value="11" th:selected="${cake?.discountStartHour eq 11}">11:00</option>
+                                            <option value="12" th:selected="${cake?.discountStartHour eq 12}">12:00</option>
+                                            <option value="13" th:selected="${cake?.discountStartHour eq 13}">13:00</option>
+                                            <option value="14" th:selected="${cake?.discountStartHour eq 14}">14:00</option>
+                                            <option value="15" th:selected="${cake?.discountStartHour eq 15}">15:00</option>
+                                            <option value="16" th:selected="${cake?.discountStartHour eq 16}">16:00</option>
+                                            <option value="17" th:selected="${cake?.discountStartHour eq 17}">17:00</option>
+                                            <option value="18" th:selected="${cake?.discountStartHour eq 18}">18:00</option>
+                                            <option value="19" th:selected="${cake?.discountStartHour eq 19}">19:00</option>
+                                            <option value="20" th:selected="${cake?.discountStartHour eq 20}">20:00 (推荐)</option>
+                                            <option value="21" th:selected="${cake?.discountStartHour eq 21}">21:00</option>
+                                            <option value="22" th:selected="${cake?.discountStartHour eq 22}">22:00</option>
+                                            <option value="23" th:selected="${cake?.discountStartHour eq 23}">23:00</option>
+                                        </select>
+                                        <small>折扣开始的小时（24小时制）</small>
+                                    </div>
+                                </div>
+                                <div class="am-form-group">
+                                    <label for="discountEndHour" class="am-u-sm-3 am-form-label">折扣结束时间 <span
+                                            class="tpl-form-line-small-title">End Hour</span></label>
+                                    <div class="am-u-sm-9">
+                                        <select class="tpl-form-input" id="discountEndHour" name="discountEndHour" th:value="${cake?.discountEndHour}">
+                                            <option value="0" th:selected="${cake?.discountEndHour eq 0}">00:00</option>
+                                            <option value="1" th:selected="${cake?.discountEndHour eq 1}">01:00</option>
+                                            <option value="2" th:selected="${cake?.discountEndHour eq 2}">02:00</option>
+                                            <option value="3" th:selected="${cake?.discountEndHour eq 3}">03:00</option>
+                                            <option value="4" th:selected="${cake?.discountEndHour eq 4}">04:00</option>
+                                            <option value="5" th:selected="${cake?.discountEndHour eq 5}">05:00</option>
+                                            <option value="6" th:selected="${cake?.discountEndHour eq 6}">06:00</option>
+                                            <option value="23" th:selected="${cake?.discountEndHour eq 23}">23:00</option>
+                                            <option value="24" th:selected="${cake?.discountEndHour eq 24 or cake?.discountEndHour eq null}">24:00 (推荐)</option>
+                                        </select>
+                                        <small>折扣结束的小时（24小时制，不包含该小时）</small>
+                                    </div>
+                                </div>
+                                <div class="am-form-group">
                                     <div class="am-u-sm-9 am-u-sm-push-3">
                                         <button type="submit" class="am-btn am-btn-primary tpl-btn-bg-color-success ">
                                             提交
