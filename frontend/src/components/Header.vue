@@ -3,7 +3,7 @@
     <div class="header-container">
       <div class="logo">
         <router-link to="/home">
-          <el-icon size="32" color="#ff6b6b"><Cake /></el-icon>
+          <el-icon size="32" color="#ff6b6b"><Food /></el-icon>
           <span class="logo-text">OneCake</span>
         </router-link>
       </div>

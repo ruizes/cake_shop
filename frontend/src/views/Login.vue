@@ -4,7 +4,7 @@
       <el-card class="login-card">
         <template #header>
           <div class="card-header">
-            <el-icon size="40" color="#ff6b6b"><Cake /></el-icon>
+            <el-icon size="40" color="#ff6b6b"><Food /></el-icon>
             <h2>OneCake 登录</h2>
           </div>
         </template>
@@ -84,9 +84,12 @@ const handleLogin = async () => {
       ElMessage.success('登录成功')
       const redirect = route.query.redirect || '/home'
       router.push(redirect)
+    } else {
+      ElMessage.error(res.msg || '登录失败')
     }
   } catch (e) {
-    ElMessage.error('用户名或密码错误')
+    console.error('登录错误:', e)
+    ElMessage.error(e.message || '用户名或密码错误')
   } finally {
     loading.value = false
   }

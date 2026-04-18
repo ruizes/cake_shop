@@ -3,7 +3,7 @@
     <el-container>
       <el-aside width="200px" class="manage-sidebar">
         <div class="logo">
-          <el-icon size="28" color="#ff6b6b"><Cake /></el-icon>
+          <el-icon size="28" color="#ff6b6b"><Food /></el-icon>
           <span>OneCake 管理</span>
         </div>
         <el-menu

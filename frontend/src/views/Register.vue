@@ -4,7 +4,7 @@
       <el-card class="register-card">
         <template #header>
           <div class="card-header">
-            <el-icon size="40" color="#ff6b6b"><Cake /></el-icon>
+            <el-icon size="40" color="#ff6b6b"><Food /></el-icon>
             <h2>OneCake 注册</h2>
           </div>
         </template>
