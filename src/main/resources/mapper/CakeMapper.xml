@@ -12,6 +12,11 @@
     <result column="img" property="img" jdbcType="VARCHAR" />
     <result column="banner" property="banner" jdbcType="VARCHAR" />
     <result column="status" property="status" jdbcType="VARCHAR" />
+    <result column="is_opportunity" property="isOpportunity" jdbcType="VARCHAR" />
+    <result column="discount_price" property="discountPrice" jdbcType="DOUBLE" />
+    <result column="discount_start_hour" property="discountStartHour" jdbcType="INTEGER" />
+    <result column="discount_end_hour" property="discountEndHour" jdbcType="INTEGER" />
+    <result column="points_exchange" property="pointsExchange" jdbcType="INTEGER" />
   </resultMap>
 
   <select id="findByName" parameterType="String" resultMap="BaseResultMap">

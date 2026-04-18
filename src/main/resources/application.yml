@@ -2,6 +2,8 @@
 #  servlet:
 #    context-path: /onecake
 spring:
+  main:
+    allow-circular-references: true
   datasource:
           name: onecake
           url: jdbc:mysql://localhost:3306/onecake?useUnicode=true&characterEncoding=UTF8
@@ -56,12 +58,4 @@ id:
   method: 0
   version: 0
 
-# 配置swagger
-swagger:
-    enabled: true
-    base-package: com.jesse.onecake
-    title: onecake
-    version: 1.0.0.SNAPSHOT
-    description:
-    contact:
-        name:
+

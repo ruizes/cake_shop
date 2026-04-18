@@ -13,7 +13,7 @@ public class BaseResponse<T> {
     private Object data;
 
     public BaseResponse(int status, String msg) {
-        this.code = HttpStatus.OK.value();
+        this.code = status;
         this.msg = msg;
     }
 
