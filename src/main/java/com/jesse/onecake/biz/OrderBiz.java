@@ -31,6 +31,8 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
     private CakeMapper cakeMapper;
     @Autowired
     private OrderDetailMapper orderDetailMapper;
+    @Autowired
+    private PointsRecordMapper pointsRecordMapper;
 
     @Transactional
     public String purchaseAll(Model model) {
@@ -127,6 +129,7 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
 
     }
 
+    @Transactional
     public String payOrder(String orderId, Model model) {
         CakeOrder cakeOrder = this.selectById(orderId);
         User user = userMapper.findByName(UserUtils.getUserName());
@@ -136,11 +139,46 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
         cakeOrder.setUpdateTime(new Date());
         this.updateById(cakeOrder);
 
+        double totalAmount = calculateOrderTotal(orderId);
+        int earnedPoints = (int)(totalAmount * 0.1);
+
+        if (earnedPoints > 0) {
+            if (user.getPoints() == null) {
+                user.setPoints(0);
+            }
+            user.setPoints(user.getPoints() + earnedPoints);
+            userMapper.updateByPrimaryKeySelective(user);
+
+            PointsRecord pointsRecord = new PointsRecord();
+            pointsRecord.setId(idService.genId());
+            pointsRecord.setUserId(user.getId().toString());
+            pointsRecord.setPoints(earnedPoints);
+            pointsRecord.setType("EARN");
+            pointsRecord.setDescription("购物获得积分，订单号：" + orderId);
+            pointsRecord.setOrderId(orderId);
+            pointsRecord.setCreateTime(new Date());
+            pointsRecordMapper.insertSelective(pointsRecord);
+        }
+
         return getOrderInfos(model);
+    }
+
+    private double calculateOrderTotal(String orderId) {
+        List<OrderDetail> orderDetails = orderDetailMapper.getOrderDetailByOrderId(orderId);
+        double total = 0.0;
+        for (OrderDetail detail : orderDetails) {
+            if (detail.getPrice() != null && detail.getQuantity() != null) {
+                total += detail.getPrice() * detail.getQuantity();
+            }
+        }
+        return total;
     }
 
     public String getOrderInfos(Model model) {
         User user = userMapper.findByName(UserUtils.getUserName());
+        if (user.getPoints() == null) {
+            user.setPoints(0);
+        }
         Example example = new Example(CakeOrder.class);
         Example.Criteria criteria = example.createCriteria();
         criteria.andEqualTo("status","TO_BE_PAID");//查询还未支付的订单
@@ -153,6 +191,7 @@ public class OrderBiz extends BaseBiz<CakeOrderMapper, CakeOrder> {
         criteria2.andEqualTo("userId",user.getId());
         List<CakeOrder> receiveOrderList  = this.selectByExample(example2);
 
+        model.addAttribute("currentUser", user);
         model.addAttribute("orderList",cakeOrders);
         model.addAttribute("receiveOrderList",receiveOrderList);
         return "/user/member";

@@ -75,6 +75,12 @@ const routes = [
         name: 'UserPassword',
         component: () => import('@/views/user/Password.vue'),
         meta: { title: '修改密码' }
+      },
+      {
+        path: 'points',
+        name: 'UserPoints',
+        component: () => import('@/views/user/Points.vue'),
+        meta: { title: '积分中心' }
       }
     ]
   },

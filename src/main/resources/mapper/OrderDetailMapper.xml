@@ -10,6 +10,9 @@
     <result column="cake_id" jdbcType="VARCHAR" property="cakeId" />
     <result column="quantity" jdbcType="INTEGER" property="quantity" />
     <result column="price" jdbcType="DOUBLE" property="price" />
+    <result column="original_price" jdbcType="DOUBLE" property="originalPrice" />
+    <result column="discount_price" jdbcType="DOUBLE" property="discountPrice" />
+    <result column="is_opportunity" jdbcType="VARCHAR" property="isOpportunity" />
     <result column="address" jdbcType="VARCHAR" property="address" />
     <result column="create_date" jdbcType="TIMESTAMP" property="createDate" />
     <result column="update_date" jdbcType="TIMESTAMP" property="updateDate" />

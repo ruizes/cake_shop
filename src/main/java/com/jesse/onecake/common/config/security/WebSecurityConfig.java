@@ -58,25 +58,14 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/api/auth/**").permitAll()
                 .antMatchers("/api/cake/**").permitAll()
                 .antMatchers("/api/user/register").permitAll()
-                .antMatchers("/swagger-ui.html", "/webjars/**", "/v2/**", "/swagger-resources/**").permitAll()
                 .antMatchers("/api/manage/**").hasRole("ADMIN")
                 .antMatchers("/api/user/**").hasRole("USER")
                 .antMatchers("/api/cart/**").hasRole("USER")
                 .antMatchers("/api/order/**").hasRole("USER")
+                .antMatchers("/api/points/**").hasRole("USER")
                 .anyRequest().authenticated();
 
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
     }
 
-    @Override
-    public void configure(WebSecurity web) throws Exception {
-        web.ignoring().antMatchers(
-            "/v2/api-docs",
-            "/swagger-resources/configuration/ui",
-            "/swagger-resources",
-            "/swagger-resources/configuration/security",
-            "/swagger-ui.html",
-            "/webjars/**"
-        );
-    }
 }

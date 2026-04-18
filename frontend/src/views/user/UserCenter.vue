@@ -21,6 +21,10 @@
             <el-icon><Lock /></el-icon>
             <span>修改密码</span>
           </el-menu-item>
+          <el-menu-item index="/user/points">
+            <el-icon><Coin /></el-icon>
+            <span>积分中心</span>
+          </el-menu-item>
         </el-menu>
       </el-aside>
       

@@ -11,6 +11,7 @@ import com.jesse.onecake.enums.CakeEnum;
 import com.jesse.onecake.mapper.CakeMapper;
 import com.jesse.onecake.mapper.CakeOrderMapper;
 import com.jesse.onecake.mapper.UserMapper;
+import com.lxm.idgenerator.service.intf.IdService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,6 +38,9 @@ public class ApiManageController {
 
     @Autowired
     private CakeOrderMapper cakeOrderMapper;
+
+    @Autowired
+    private IdService idService;
 
     @GetMapping("/orders")
     public BaseResponse orderManage() {
@@ -129,8 +133,32 @@ public class ApiManageController {
             cake.setBanner(CakeEnum.NOT_ON_BANNER.getValue());
         }
 
+        String isOpportunity = (String) params.get("isOpportunity");
+        if ("on".equals(isOpportunity) || "true".equals(isOpportunity)) {
+            cake.setIsOpportunity("true");
+        } else {
+            cake.setIsOpportunity("false");
+        }
+
+        if (params.get("pointsExchange") != null) {
+            cake.setPointsExchange(Integer.parseInt(params.get("pointsExchange").toString()));
+        }
+
+        if (params.get("discountPrice") != null) {
+            cake.setDiscountPrice(Double.parseDouble(params.get("discountPrice").toString()));
+        }
+
+        if (params.get("discountStartHour") != null) {
+            cake.setDiscountStartHour(Integer.parseInt(params.get("discountStartHour").toString()));
+        }
+
+        if (params.get("discountEndHour") != null) {
+            cake.setDiscountEndHour(Integer.parseInt(params.get("discountEndHour").toString()));
+        }
+
         if (cake.getId() == null) {
-            manageBiz.saveOrUpdateProduct(cake, null, null);
+            cake.setId(idService.genId());
+            cakeMapper.insertSelective(cake);
         } else {
             Cake existingCake = cakeMapper.selectByPrimaryKey(cake.getId().toString());
             if (existingCake != null) {
@@ -140,6 +168,11 @@ public class ApiManageController {
                 if (cake.getImg() != null) existingCake.setImg(cake.getImg());
                 if (cake.getStatus() != null) existingCake.setStatus(cake.getStatus());
                 if (cake.getBanner() != null) existingCake.setBanner(cake.getBanner());
+                if (cake.getIsOpportunity() != null) existingCake.setIsOpportunity(cake.getIsOpportunity());
+                if (cake.getPointsExchange() != null) existingCake.setPointsExchange(cake.getPointsExchange());
+                if (cake.getDiscountPrice() != null) existingCake.setDiscountPrice(cake.getDiscountPrice());
+                if (cake.getDiscountStartHour() != null) existingCake.setDiscountStartHour(cake.getDiscountStartHour());
+                if (cake.getDiscountEndHour() != null) existingCake.setDiscountEndHour(cake.getDiscountEndHour());
                 cakeMapper.updateByPrimaryKeySelective(existingCake);
             } else {
                 cakeMapper.insertSelective(cake);

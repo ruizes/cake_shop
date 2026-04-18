@@ -81,7 +81,7 @@ public class ApiCakeController {
     @GetMapping("/categories")
     public BaseResponse getCategories() {
         Example example = new Example(Cake.class);
-        example.selectDistinct("category");
+        example.selectProperties("category");
         example.setDistinct(true);
         List<Cake> cakes = cakeBiz.selectByExample(example);
         Set<String> categories = new LinkedHashSet<>();

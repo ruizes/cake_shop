@@ -75,4 +75,6 @@ public class Cake extends IdEntity implements Serializable {
         return 0.0;
     }
 
+    @Column(name = "points_exchange")
+    private Integer pointsExchange;
 }

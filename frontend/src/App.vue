@@ -18,7 +18,7 @@ import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
 }
 
 body {
-  font-family: 'Microsoft YaHei, Arial, sans-serif;
+  font-family: 'Microsoft YaHei', Arial, sans-serif;
   background-color: #f5f5f5;
 }
 
