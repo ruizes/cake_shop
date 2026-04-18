@@ -7,7 +7,7 @@ spring:
       matching-strategy: ant_path_matcher
   datasource:
           name: onecake
-          url: jdbc:mysql://localhost:3306/onecake?useUnicode=true&characterEncoding=UTF8
+          url: jdbc:mysql://localhost:3306/onecake?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
           username: root
           password: root
           # 使用druid数据源
