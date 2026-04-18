@@ -88,8 +88,9 @@
                                         <tr>
                                             <th>商品名称</th>
                                             <th>分类</th>
-                                            <th>价格</th>
-                                            <th>图片</th>
+                                            <th>原价</th>
+                                            <th>折扣价</th>
+                                            <th>机会商品</th>
                                             <th>首页展示</th>
                                             <th>状态</th>
                                             <th>操作</th>
@@ -100,7 +101,12 @@
                                             <td th:text="${product.name}"></td>
                                             <td th:text="${product.category}"></td>
                                             <td th:text="${product.price}"></td>
-                                            <td th:text="${product.img}"></td>
+                                            <td th:text="${product.discountPrice}"></td>
+                                            <td th:switch="${product.isOpportunity}">
+                                                <span th:case="'true'"><a class="am-badge am-badge-secondary am-round">是</a></span>
+                                                <span th:case="'false'"><a class="am-badge am-badge-warning am-round">否</a></span>
+                                                <span th:case="*"><a class="am-badge am-badge-warning am-round">否</a></span>
+                                            </td>
                                             <td th:switch="${product.banner}">
                                                 <span th:case="'true'"><a class="am-badge am-badge-secondary am-round">是</a></span>
                                                 <span th:case="'false'"><a class="am-badge am-badge-warning am-round">否</a></span>
