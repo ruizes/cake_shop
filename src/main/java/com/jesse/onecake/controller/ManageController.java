@@ -86,8 +86,8 @@ public class ManageController extends BaseController<ManageBiz,User> {
     }
 
     @RequestMapping(value = "/saveOrUpdateProduct")
-    public String saveOrUpdateProduct(Cake cake,String isBanner, Model model) {
-        return this.biz.saveOrUpdateProduct(cake,isBanner,model);
+    public String saveOrUpdateProduct(Cake cake,String isBanner, String isOpportunity, Model model) {
+        return this.biz.saveOrUpdateProduct(cake,isBanner,isOpportunity,model);
     }
 
     @RequestMapping(value = "/weekSaleStatistics",method = RequestMethod.GET)

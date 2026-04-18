@@ -20,4 +20,14 @@ public class CartDTO {
     private String userId;
 
     private Double totalPrice;
+
+    private Double originalPrice;
+
+    private Double discountPrice;
+
+    private Boolean isInDiscount;
+
+    private Double discountAmount;
+
+    private Double totalDiscountAmount;
 }

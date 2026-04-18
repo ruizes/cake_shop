@@ -63,7 +63,26 @@
                     <input class="incre" onclick="increment();" type="button">
                 </p>
                 <p class="inside-price">
-                    <span id="totalPrice" th:text="'￥'+${cake.price}"><i>￥</i>168.0</span>
+                    <span th:if="${cake.isOpportunity eq 'true' and cake.isInDiscountTime()}">
+                        <span style="text-decoration: line-through; color: #999; font-size: 14px; margin-right: 10px;">
+                            原价：￥<span th:text="${cake.price}">168.0</span>
+                        </span>
+                        <span id="totalPrice" style="color: #e74c3c; font-size: 24px;">
+                            <i>￥</i><span th:text="${cake.discountPrice}">88.0</span>
+                        </span>
+                        <span style="color: #e74c3c; font-size: 12px; margin-left: 10px;">
+                            限时特惠中（<span th:text="${cake.discountStartHour}">20</span>:00 - <span th:text="${cake.discountEndHour}">24</span>:00）
+                        </span>
+                    </span>
+                    <span th:if="${cake.isOpportunity eq 'true' and !cake.isInDiscountTime()}">
+                        <span id="totalPrice" th:text="'￥'+${cake.price}"><i>￥</i>168.0</span>
+                        <span style="color: #999; font-size: 12px; margin-left: 10px;">
+                            每晚<span th:text="${cake.discountStartHour}">20</span>:00享折扣价 ￥<span th:text="${cake.discountPrice}">88.0</span>
+                        </span>
+                    </span>
+                    <span th:if="${cake.isOpportunity ne 'true' or cake.isOpportunity == null}">
+                        <span id="totalPrice" th:text="'￥'+${cake.price}"><i>￥</i>168.0</span>
+                    </span>
                 </p>
                 <p class="inside-btn">
                     <a class="addcart" id="addToCart" href="javascript:void(0)">加入购物车</a>
@@ -121,7 +140,14 @@
     });
 
      sum = () => {
-        let price = parseFloat([[${cake.price}]]);
+        let isInDiscount = [[${cake.isInDiscountTime()}]];
+        let isOpportunity = [[${cake.isOpportunity eq 'true'}]];
+        let price;
+        if (isOpportunity && isInDiscount) {
+            price = parseFloat([[${cake.discountPrice != null ? cake.discountPrice : cake.price}]]);
+        } else {
+            price = parseFloat([[${cake.price}]]);
+        }
         let quantity = parseFloat($('#quantity').val());
         let totalPrice = (price * quantity).toFixed(2);
         $('#totalPrice').html('￥'+totalPrice);

@@ -35,4 +35,7 @@ public class User extends IdEntity implements Serializable {
 
     @Column(name = "address")
     private String address;
+
+    @Column(name = "points")
+    private Integer points;
 }

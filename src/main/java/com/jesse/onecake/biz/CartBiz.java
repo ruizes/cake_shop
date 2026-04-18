@@ -96,18 +96,33 @@ public class CartBiz extends BaseBiz<CartMapper,Cart> {
         List<CartDTO> cartDTOList = new ArrayList<>();
         List<CartDetail> cartDetails = this.cartDetailMapper.selectCartDetailByUserName(UserUtils.getUserName());
         Double allPrice = 0.00;
+        Double allDiscountAmount = 0.00;
         for (CartDetail detail : cartDetails) {
             Cake cake = this.cakeMapper.selectByPrimaryKey(detail.getCakeId());
             CartDTO dto = new CartDTO();
             BeanUtils.copyProperties(cake,dto);
             dto.setId(Integer.parseInt(cake.getId().toString()));
             dto.setQuantity(detail.getQuantity());
-            dto.setTotalPrice(dto.getPrice() * dto.getQuantity());//设置当前一栏商品的总价
-            allPrice = dto.getPrice() * dto.getQuantity() + allPrice;
+            
+            Double currentPrice = cake.getCurrentPrice();
+            dto.setPrice(currentPrice);
+            dto.setOriginalPrice(cake.getPrice());
+            dto.setIsInDiscount(cake.isInDiscountTime());
+            dto.setDiscountPrice(cake.getDiscountPrice());
+            dto.setDiscountAmount(cake.getDiscountAmount());
+            
+            dto.setTotalPrice(currentPrice * dto.getQuantity());
+            dto.setTotalDiscountAmount(cake.getDiscountAmount() * dto.getQuantity());
+            
+            allPrice = currentPrice * dto.getQuantity() + allPrice;
+            allDiscountAmount = dto.getTotalDiscountAmount() + allDiscountAmount;
+            
             cartDTOList.add(dto);
         }
         model.addAttribute("cartList",cartDTOList);
         model.addAttribute("allPrice",allPrice);
+        model.addAttribute("allDiscountAmount",allDiscountAmount);
+        model.addAttribute("originalAllPrice",allPrice + allDiscountAmount);
         if(isAjax){
             return "checkout::cartDetailList";
         } else {
