@@ -91,7 +91,11 @@
 
     $('#addToCart').on('click', function(){
         let notyf = new Notyf();
-        let id = [[${cake.id}]];
+        let id = '' + [[${cake.id}]];
+        if (id === 'null' || id === 'undefined' || id === '') {
+            notyf.alert('无效的商品ID');
+            return;
+        }
         let quantity = $('#quantity').val();
         $.post('/cart/addCart',
             {
