@@ -91,11 +91,6 @@
 
     $('#addToCart').on('click', function(){
         let notyf = new Notyf();
-        let isUser = [[${#httpServletRequest.remoteUser}]]+'';
-        if (isUser === 0) {
-            notyf.alert('您尚未登陆   2秒后跳转到登录页');
-            setTimeout(function(){ window.location.href = '/cake/login'; }, 2000);
-        }
         let id = [[${cake.id}]];
         let quantity = $('#quantity').val();
         $.post('/cart/addCart',
@@ -104,10 +99,14 @@
                 'quantity': quantity
             },
             function(data){
-                let json = eval(data);
-                $('#cartCount').html(' (' + json.count + ')');
-                let notyf = new Notyf();
-                notyf.confirm('加入购物车成功');
+                let json = eval('(' + JSON.stringify(data) + ')');
+                if (json.success === false) {
+                    notyf.alert(json.message + '，2秒后跳转到登录页');
+                    setTimeout(function(){ window.location.href = '/cake/login'; }, 2000);
+                } else {
+                    $('#cartCount').html(' (' + json.count + ')');
+                    notyf.confirm('加入购物车成功');
+                }
             });
     });
 
