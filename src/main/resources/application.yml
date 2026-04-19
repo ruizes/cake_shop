@@ -4,12 +4,11 @@
 spring:
   datasource:
           name: onecake
-          url: jdbc:mysql://localhost:3306/onecake?useUnicode=true&characterEncoding=UTF8
+          url: jdbc:mysql://localhost:3306/onecake?useUnicode=true&characterEncoding=UTF8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
           username: root
           password: root
-          # 使用druid数据源
           type: com.alibaba.druid.pool.DruidDataSource
-          driver-class-name: com.mysql.jdbc.Driver
+          driver-class-name: com.mysql.cj.jdbc.Driver
           druid:
               filters: stat
               maxActive: 20
@@ -55,13 +54,3 @@ id:
   type: seconds
   method: 0
   version: 0
-
-# 配置swagger
-swagger:
-    enabled: true
-    base-package: com.jesse.onecake
-    title: onecake
-    version: 1.0.0.SNAPSHOT
-    description:
-    contact:
-        name:

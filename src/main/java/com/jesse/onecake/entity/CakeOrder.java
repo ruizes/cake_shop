@@ -42,4 +42,28 @@ public class CakeOrder extends IdEntity implements Serializable {
     @Column(name = "update_time")
     private Date updateTime;
 
+    @Column(name = "delivery_type")
+    private String deliveryType;
+
+    @Column(name = "delivery_fee")
+    private Double deliveryFee;
+
+    @Column(name = "delivery_address")
+    private String deliveryAddress;
+
+    @Column(name = "receiver_name")
+    private String receiverName;
+
+    @Column(name = "receiver_phone")
+    private String receiverPhone;
+
+    @Column(name = "delivery_note")
+    private String deliveryNote;
+
+    @Column(name = "expected_delivery_time")
+    private Date expectedDeliveryTime;
+
+    @Column(name = "actual_delivery_time")
+    private Date actualDeliveryTime;
+
 }

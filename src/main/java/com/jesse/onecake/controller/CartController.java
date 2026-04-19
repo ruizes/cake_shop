@@ -8,6 +8,8 @@ import com.jesse.onecake.entity.User;
 import com.jesse.onecake.mapper.CartDetailMapper;
 import com.jesse.onecake.mapper.UserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,8 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import javax.swing.*;
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
 
 @Controller
 @RequestMapping(value = "cart")
@@ -25,16 +27,35 @@ public class CartController extends BaseController<CartBiz,Cart> {
     @Autowired private CartDetailMapper cartDetailMapper;
     @Autowired private UserMapper userMapper;
 
+    private boolean isUserLoggedIn() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.isAuthenticated() && 
+               !"anonymousUser".equals(auth.getPrincipal());
+    }
+
     @RequestMapping(value = "/addCart",method = RequestMethod.POST)
     public @ResponseBody
     Object addCart (String cakeId, String quantity) {
-        return this.biz.addCart(cakeId,Integer.valueOf(quantity));
+        if (!isUserLoggedIn()) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", false);
+            result.put("message", "您尚未登录，请先登录");
+            return result;
+        }
+        Map<String, Object> result = new HashMap<>();
+        result.put("success", true);
+        result.putAll((Map) this.biz.addCart(cakeId, Integer.valueOf(quantity)));
+        return result;
     }
 
     @RequestMapping(value = "/cartCount",method = RequestMethod.POST)
     public @ResponseBody
     Object cartCount () {
-        Map<String,Integer> map = new HashMap<>();
+        Map<String,Object> map = new HashMap<>();
+        if (!isUserLoggedIn()) {
+            map.put("count", 0);
+            return map;
+        }
         User user = userMapper.findByName(UserUtils.getUserName());
         Integer count = cartDetailMapper.selectCountCartDetailByUserId(user.getId().toString());
         map.put("count",count);
