@@ -99,11 +99,20 @@ public class CartBiz extends BaseBiz<CartMapper,Cart> {
         Double allPrice = 0.00;
         for (CartDetail detail : cartDetails) {
             Cake cake = this.cakeMapper.selectByPrimaryKey(detail.getCakeId());
+            if (cake == null) {
+                continue;
+            }
             CartDTO dto = new CartDTO();
             BeanUtils.copyProperties(cake,dto);
-            dto.setId(Integer.parseInt(cake.getId().toString()));
+            if (cake.getId() != null) {
+                try {
+                    dto.setId(Integer.parseInt(cake.getId().toString()));
+                } catch (NumberFormatException e) {
+                    dto.setId(0);
+                }
+            }
             dto.setQuantity(detail.getQuantity());
-            dto.setTotalPrice(dto.getPrice() * dto.getQuantity());//设置当前一栏商品的总价
+            dto.setTotalPrice(dto.getPrice() * dto.getQuantity());
             allPrice = dto.getPrice() * dto.getQuantity() + allPrice;
             cartDTOList.add(dto);
         }

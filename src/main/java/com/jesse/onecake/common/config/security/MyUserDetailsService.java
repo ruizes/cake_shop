@@ -29,7 +29,11 @@ public class MyUserDetailsService implements UserDetailsService {
       throw new UsernameNotFoundException(username);
      }
      List<SimpleGrantedAuthority> authorities = new ArrayList<>();
-     authorities.add(new SimpleGrantedAuthority(user.getUserGroup()));
+     String userGroup = user.getUserGroup();
+     if (userGroup != null && !userGroup.startsWith("ROLE_")) {
+         userGroup = "ROLE_" + userGroup;
+     }
+     authorities.add(new SimpleGrantedAuthority(userGroup));
      return new User(user.getUsername(), user.getPassword(), authorities);
     }
 }
