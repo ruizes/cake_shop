@@ -91,8 +91,11 @@
                                             <th>用户</th>
                                             <th>订单状态</th>
                                             <th>收货状态</th>
+                                            <th>配送方式</th>
+                                            <th>配送费</th>
                                             <th>创建订单时间</th>
                                             <th>发货时间</th>
+                                            <th>配送信息</th>
                                             <th>操作</th>
                                         </tr>
                                     </thead>
@@ -111,8 +114,27 @@
                                             <span th:case="'RECEIVED'"><a class="am-badge am-badge-success am-round">已送达</a></span>
                                             <span th:case="'PAIDCANCELED'"><a class="am-badge am-badge-danger am-round">已取消</a></span>
                                         </td>
+                                        <td th:switch="${order.deliveryType}">
+                                            <span th:case="'DELIVERY'">外卖配送</span>
+                                            <span th:case="'SELF_PICKUP'">到店自取</span>
+                                            <span th:case="*">外卖配送</span>
+                                        </td>
+                                        <td th:text="${order.deliveryFee != null ? '¥' + #numbers.formatDecimal(order.deliveryFee, 0, 2) : '¥0.00'}">配送费</td>
                                         <td th:text="${#dates.format(order.createTime, 'yyyy-MM-dd HH:mm:ss')}">日期</td>
-                                        <td th:text="${#dates.format(order.deliveryTime, 'yyyy-MM-dd HH:mm:ss')}">日期</td>
+                                        <td th:text="${order.deliveryTime != null ? #dates.format(order.deliveryTime, 'yyyy-MM-dd HH:mm:ss') : '-'}">日期</td>
+                                        <td>
+                                            <div th:if="${order.deliveryType} eq 'DELIVERY'">
+                                                <p style="font-size:12px;margin:0;" th:if="${order.deliveryAddress} != null"
+                                                   th:text="'地址：' + ${order.deliveryAddress}">配送地址</p>
+                                                <p style="font-size:12px;margin:0;" th:if="${order.receiverName} != null"
+                                                   th:text="'收货人：' + ${order.receiverName} + ' ' + ${order.receiverPhone}">收货人</p>
+                                                <p style="font-size:12px;margin:0;" th:if="${order.deliveryNote} != null and ${order.deliveryNote} != ''"
+                                                   th:text="'备注：' + ${order.deliveryNote}">配送备注</p>
+                                            </div>
+                                            <div th:if="${order.deliveryType} eq 'SELF_PICKUP'">
+                                                <p style="font-size:12px;margin:0;color:#52c41a;">到店自取，无需配送</p>
+                                            </div>
+                                        </td>
                                         <td>
                                             <div class="tpl-table-black-operation">
                                                 <a th:if="${order.status eq 'PAID' && order.receiveStatus eq 'NOT_RECEIVED'}"
@@ -125,7 +147,9 @@
                                                 >
                                                     <i class="am-icon-trash-o"></i> 取消
                                                 </a>
-
+                                                <a th:if="${order.receiveStatus eq 'RECEIVED'}" style="color:#52c41a;">
+                                                    <i class="am-icon-check"></i> 已完成
+                                                </a>
                                             </div>
                                         </td>
                                     </tr>

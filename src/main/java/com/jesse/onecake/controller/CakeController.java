@@ -44,7 +44,17 @@ public class CakeController extends BaseController<CakeBiz,Cake> {
     }
     @RequestMapping("/checkout")
     public String checkout(Model model){
+        if (!isUserLoggedIn()) {
+            return "redirect:/login";
+        }
         return cartBiz.getCartDetail(model,false);
+    }
+
+    private boolean isUserLoggedIn() {
+        org.springframework.security.core.Authentication auth = 
+            org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.isAuthenticated() && 
+               !"anonymousUser".equals(auth.getPrincipal());
     }
 
     @RequestMapping("/login")
@@ -63,9 +73,23 @@ public class CakeController extends BaseController<CakeBiz,Cake> {
     }
 
     @RequestMapping("/single/{id}")
-    public ModelAndView single(@PathVariable("id") Integer id) {
+    public ModelAndView single(@PathVariable("id") String id) {
         ModelAndView mav = new ModelAndView();
-        Cake cake = this.biz.selectById(id);
+        if (id == null || "null".equals(id)) {
+            mav.setViewName("redirect:/cake/");
+            return mav;
+        }
+        Object cakeId = id;
+        try {
+            cakeId = Long.parseLong(id);
+        } catch (NumberFormatException e) {
+            // 如果不是数字，保持 String 类型
+        }
+        Cake cake = this.biz.selectById(cakeId);
+        if (cake == null) {
+            mav.setViewName("redirect:/cake/");
+            return mav;
+        }
         mav.addObject("cake",cake);
         mav.setViewName("single");
         return mav;
